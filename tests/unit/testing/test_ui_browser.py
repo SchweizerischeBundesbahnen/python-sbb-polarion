@@ -44,7 +44,7 @@ class TestStartAndClose(unittest.TestCase):
         self.browser: MagicMock = self.playwright.chromium.connect.return_value
         self.context: MagicMock = self.browser.new_context.return_value
         self.page: MagicMock = self.context.new_page.return_value
-        self.enterContext(patch(f"{MODULE}._playwright_driver_version", return_value="1.64.1"))
+        self.driver_version: MagicMock = self.enterContext(patch(f"{MODULE}._playwright_driver_version", return_value="1.64.1"))
         self.enterContext(patch(f"{MODULE}.wait_for_logs"))
         self.enterContext(patch(f"{MODULE}.secrets.token_urlsafe", return_value="random-token"))
         self.docker_container: MagicMock = self.enterContext(patch(f"{MODULE}.DockerContainer", return_value=self.container))
@@ -64,6 +64,16 @@ class TestStartAndClose(unittest.TestCase):
         self.page.goto.assert_called_once_with("http://localhost/polarion/")
         self.page.fill.assert_has_calls([call(USERNAME_FIELD, "user"), call(PASSWORD_FIELD, "secret")])
         self.page.close.assert_called_once_with()
+
+    def test_start_strips_the_prerelease_suffix_only_from_the_image(self) -> None:
+        """Test that a prerelease driver uses the release image tag but keeps the exact version for npx."""
+        self.driver_version.return_value = "1.65.0-beta.2"
+        browser: PolarionUiBrowser = PolarionUiBrowser("http://localhost", "user", "secret")
+
+        browser.start()
+
+        self.docker_container.assert_called_once_with(image="mcr.microsoft.com/playwright:v1.65.0-noble")
+        self.container.with_command.assert_called_once_with("npx -y playwright@1.65.0-beta.2 run-server --port 3000 --host 0.0.0.0 --path /random-token")
 
     def test_rejected_login_raises(self) -> None:
         """Test that a login page which does not go away is reported."""

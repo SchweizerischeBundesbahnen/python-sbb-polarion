@@ -101,11 +101,14 @@ class PolarionUiBrowser:
         Raises:
             RuntimeError: If Polarion does not accept the login
         """
+
+        # Build the image tag from the version without its prerelease suffix. Keep the exact driver version for npx, because it must match the client protocol
         playwright_version: str = _playwright_driver_version()
+        image_version: str = playwright_version.split("-", maxsplit=1)[0]
         # Docker publishes the port on every host interface, so only who knows this path can drive the browser.
         server_path: str = f"/{secrets.token_urlsafe(24)}"
         self.__server = (
-            DockerContainer(image=f"mcr.microsoft.com/playwright:v{playwright_version}-noble")
+            DockerContainer(image=f"mcr.microsoft.com/playwright:v{image_version}-noble")
             .with_exposed_ports(SERVER_PORT)
             .with_kwargs(shm_size=SERVER_SHM_SIZE)
             .with_command(f"npx -y playwright@{playwright_version} run-server --port {SERVER_PORT} --host 0.0.0.0 --path {server_path}")
