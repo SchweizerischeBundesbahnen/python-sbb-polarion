@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.2.2](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v5.2.1...v5.2.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency tox-uv to v1.37.10 ([25a28d7](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/25a28d78c4a710983b64ff708577f09221552a42))
+* Fix Playwright Docker image tag for prerelease versions ([#174](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/174)) ([27ae5d9](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/27ae5d922bf2d666e8373d4de8e2679efaa4e88a))
+
 ## [5.2.1](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v5.2.0...v5.2.1) (2026-11-30)
 
 
