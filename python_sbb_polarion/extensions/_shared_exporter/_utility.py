@@ -111,12 +111,20 @@ class SharedExporterUtilityMixin(BaseMixin):
             "spaceId": "space_id",
             "documentName": "document_name",
             "revision": "revision",
+            "collection": "collection_id",
         },
         required_params=[],
         response_type="text",
     )
-    def get_document_language(self, project_id: str, space_id: str, document_name: str, revision: str | None = None) -> Response:
+    def get_document_language(self, project_id: str, space_id: str, document_name: str, revision: str | None = None, collection_id: str | None = None) -> Response:
         """Get language of requested document.
+
+        Args:
+            project_id: Project ID
+            space_id: Space ID
+            document_name: Document name
+            revision: Revision of the document, the latest one by default
+            collection_id: ID of the collection the document is opened from. The document is then read in the revision the collection holds it at
 
         Returns:
             Response: Response object from the API call
@@ -129,6 +137,8 @@ class SharedExporterUtilityMixin(BaseMixin):
         }
         if revision:
             params["revision"] = revision
+        if collection_id:
+            params["collection"] = collection_id
 
         headers: dict[str, str] = {
             Header.ACCEPT: MediaType.PLAIN,

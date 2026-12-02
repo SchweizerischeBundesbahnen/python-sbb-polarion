@@ -851,6 +851,18 @@ class TestPolarionPdfExporterApi(unittest.TestCase):
         self.assertNotIn("revision", call_args[0][0])
         self.assertEqual(result, mock_response)
 
+    def test_get_document_language_with_collection(self) -> None:
+        """Test get_document_language method of a document opened from a collection"""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        result: Response = self.api.get_document_language("PROJ", "space1", "doc1", collection_id="7")
+
+        expected_params: dict[str, str] = {"projectId": "PROJ", "spaceId": "space1", "documentName": "doc1", "collection": "7"}
+        call_args: tuple[Any, ...] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[1]["params"], expected_params)
+        self.assertEqual(result, mock_response)
+
     # =========================================================================
     # Webhooks and Project Info
     # =========================================================================

@@ -465,6 +465,18 @@ class TestPolarionDocxExporterApi(unittest.TestCase):
         )
         self.assertEqual(result, mock_response)
 
+    def test_get_document_language_with_collection(self) -> None:
+        """Test get_document_language of a document opened from a collection"""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        result: Response = self.api.get_document_language("test_project", "test_space", "test_doc", collection_id="7")
+
+        self.mock_connection.api_request_get.assert_called_once_with(
+            "/polarion/docx-exporter/rest/api/document-language", headers={Header.ACCEPT: MediaType.PLAIN}, params={"projectId": "test_project", "spaceId": "test_space", "documentName": "test_doc", "collection": "7"}
+        )
+        self.assertEqual(result, mock_response)
+
     # =========================================================================
     # Webhooks and Project Info
     # =========================================================================
