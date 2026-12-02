@@ -9,6 +9,7 @@ from python_sbb_polarion.extensions._admin_utility._license import LicenseMixin
 from python_sbb_polarion.extensions._admin_utility._live_report import LiveReportMixin
 from python_sbb_polarion.extensions._admin_utility._token import TokenMixin
 from python_sbb_polarion.extensions._admin_utility._vault import VaultMixin
+from python_sbb_polarion.extensions._admin_utility._velocity_script import VelocityScriptMixin
 from python_sbb_polarion.extensions._admin_utility._wiki import WikiMixin
 
 
@@ -19,5 +20,6 @@ __all__ = [
     "LiveReportMixin",
     "TokenMixin",
     "VaultMixin",
+    "VelocityScriptMixin",
     "WikiMixin",
 ]

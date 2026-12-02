@@ -280,3 +280,86 @@ class TestPolarionAdminUtilityApi(unittest.TestCase):
         self.mock_connection.api_request_delete.assert_called_once_with(
             f"{self.api.rest_api_url}/vault/my-key",
         )
+
+    # =========================================================================
+    # Velocity Scripts
+    # =========================================================================
+
+    def test_get_velocity_scripts_global(self) -> None:
+        """Test get global Velocity scripts."""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        response: Response = self.api.get_velocity_scripts()
+
+        self.assertEqual(response, mock_response)
+        self.mock_connection.api_request_get.assert_called_once_with(f"{self.api.rest_api_url}/velocity-scripts", params=None)
+
+    def test_get_velocity_scripts_of_project(self) -> None:
+        """Test get Velocity scripts of a project."""
+        self.api.get_velocity_scripts("elibrary")
+
+        expected_params: dict[str, str] = {"projectId": "elibrary"}
+        self.mock_connection.api_request_get.assert_called_once_with(f"{self.api.rest_api_url}/velocity-scripts", params=expected_params)
+
+    def test_get_velocity_script(self) -> None:
+        """Test get Velocity script."""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        response: Response = self.api.get_velocity_script("lib.vm", "elibrary")
+
+        self.assertEqual(response, mock_response)
+        expected_headers: dict[str, str] = {Header.ACCEPT: MediaType.PLAIN}
+        expected_params: dict[str, str] = {"projectId": "elibrary"}
+        self.mock_connection.api_request_get.assert_called_once_with(
+            f"{self.api.rest_api_url}/velocity-scripts/lib.vm",
+            headers=expected_headers,
+            params=expected_params,
+        )
+
+    def test_save_velocity_script_global(self) -> None:
+        """Test save global Velocity script."""
+        mock_response = Mock()
+        self.mock_connection.api_request_put.return_value = mock_response
+
+        response: Response = self.api.save_velocity_script("lib.vm", "#set($x = 'ä €')")
+
+        self.assertEqual(response, mock_response)
+        expected_headers: dict[str, str] = {Header.CONTENT_TYPE: MediaType.PLAIN}
+        self.mock_connection.api_request_put.assert_called_once_with(
+            f"{self.api.rest_api_url}/velocity-scripts/lib.vm",
+            headers=expected_headers,
+            params=None,
+            payload="#set($x = 'ä €')".encode(),
+        )
+
+    def test_save_velocity_script_of_project(self) -> None:
+        """Test save Velocity script of a project."""
+        self.api.save_velocity_script("lib.vm", "x", project_id="elibrary")
+
+        expected_headers: dict[str, str] = {Header.CONTENT_TYPE: MediaType.PLAIN}
+        expected_params: dict[str, str] = {"projectId": "elibrary"}
+        self.mock_connection.api_request_put.assert_called_once_with(
+            f"{self.api.rest_api_url}/velocity-scripts/lib.vm",
+            headers=expected_headers,
+            params=expected_params,
+            payload=b"x",
+        )
+
+    def test_delete_velocity_script(self) -> None:
+        """Test delete Velocity script."""
+        mock_response = Mock()
+        self.mock_connection.api_request_delete.return_value = mock_response
+
+        response: Response = self.api.delete_velocity_script("lib.vm")
+
+        self.assertEqual(response, mock_response)
+        self.mock_connection.api_request_delete.assert_called_once_with(f"{self.api.rest_api_url}/velocity-scripts/lib.vm", params=None)
+
+    def test_delete_velocity_script_of_project(self) -> None:
+        """Test delete Velocity script of a project."""
+        self.api.delete_velocity_script("lib.vm", "elibrary")
+
+        expected_params: dict[str, str] = {"projectId": "elibrary"}
+        self.mock_connection.api_request_delete.assert_called_once_with(f"{self.api.rest_api_url}/velocity-scripts/lib.vm", params=expected_params)
