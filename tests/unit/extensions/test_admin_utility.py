@@ -323,7 +323,7 @@ class TestPolarionAdminUtilityApi(unittest.TestCase):
         mock_response = Mock()
         self.mock_connection.api_request_put.return_value = mock_response
 
-        response: Response = self.api.save_velocity_script("lib.vm", "#macro(x)#end")
+        response: Response = self.api.save_velocity_script("lib.vm", "#set($x = 'ä €')")
 
         self.assertEqual(response, mock_response)
         expected_headers: dict[str, str] = {Header.CONTENT_TYPE: MediaType.PLAIN}
@@ -331,7 +331,7 @@ class TestPolarionAdminUtilityApi(unittest.TestCase):
             f"{self.api.rest_api_url}/velocity-scripts/lib.vm",
             headers=expected_headers,
             params=None,
-            payload="#macro(x)#end",
+            payload="#set($x = 'ä €')".encode(),
         )
 
     def test_save_velocity_script_of_project(self) -> None:
@@ -344,7 +344,7 @@ class TestPolarionAdminUtilityApi(unittest.TestCase):
             f"{self.api.rest_api_url}/velocity-scripts/lib.vm",
             headers=expected_headers,
             params=expected_params,
-            payload="x",
+            payload=b"x",
         )
 
     def test_delete_velocity_script(self) -> None:

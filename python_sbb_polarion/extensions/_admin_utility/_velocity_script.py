@@ -92,7 +92,7 @@ class VelocityScriptMixin(BaseMixin):
         params: dict[str, str] = {}
         if project_id:
             params["projectId"] = project_id
-        return self.polarion_connection.api_request_put(url, headers=headers, params=params or None, payload=content)
+        return self.polarion_connection.api_request_put(url, headers=headers, params=params or None, payload=content.encode("utf-8"))
 
     @restapi_endpoint(
         method="DELETE",
