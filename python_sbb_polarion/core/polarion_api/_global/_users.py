@@ -264,3 +264,26 @@ class UsersMixin(BaseMixin):
         if revision:
             params["revision"] = revision
         return self.polarion_connection.api_request_get(url, params=params or None)
+
+    # New endpoints in Polarion 2612
+
+    @restapi_endpoint(
+        method="GET",
+        path="/users/{userId}/actions/getFieldsMetadata",
+        path_params={
+            "userId": "user_id",
+        },
+        required_params=["userId"],
+        response_type="json",
+    )
+    def get_user_fields_metadata(self, user_id: str) -> Response:
+        """Get fields metadata for a user.
+
+        Args:
+            user_id: User identifier
+
+        Returns:
+            Response: User fields metadata from API
+        """
+        url: str = f"{self.base_url}/users/{user_id}/actions/getFieldsMetadata"
+        return self.polarion_connection.api_request_get(url)

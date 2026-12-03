@@ -265,3 +265,38 @@ class DocumentsPartsMixin(BaseMixin):
         """
         url: str = f"{self.base_url}/projects/{project_id}/spaces/{space_id}/documents/{document_name}/parts/actions/overwrite"
         return self.polarion_connection.api_request_post(url, data=data)
+
+    # New endpoints in Polarion 2612
+
+    @restapi_endpoint(
+        method="PATCH",
+        path="/projects/{projectId}/spaces/{spaceId}/documents/{documentName}/parts",
+        path_params={
+            "projectId": "project_id",
+            "spaceId": "space_id",
+            "documentName": "document_name",
+        },
+        body_param="data",
+        required_params=["projectId", "spaceId", "documentName", "__request_body__"],
+        response_type="json",
+    )
+    def update_document_parts(
+        self,
+        project_id: str,
+        space_id: str,
+        document_name: str,
+        data: JsonDict,
+    ) -> Response:
+        """Update a list of document parts.
+
+        Args:
+            project_id: Project identifier
+            space_id: Space identifier
+            document_name: Document name
+            data: Document parts data in JSON:API format
+
+        Returns:
+            Response: Update result from API
+        """
+        url: str = f"{self.base_url}/projects/{project_id}/spaces/{space_id}/documents/{document_name}/parts"
+        return self.polarion_connection.api_request_patch(url, data=data)

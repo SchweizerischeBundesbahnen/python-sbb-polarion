@@ -933,7 +933,7 @@ wheels = [
 
 [[package]]
 name = "python-sbb-polarion"
-version = "5.2.2"
+version = "5.2.3"
 source = { editable = "." }
 dependencies = [
     { name = "docker" },
