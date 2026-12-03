@@ -142,7 +142,7 @@ class OpenTextMixin(BaseMixin):
         header_params={
             "OTCSTICKET": "ticket",
         },
-        required_params=["OTCSTICKET", "nodeId", "name", "filename"],
+        required_params=["OTCSTICKET", "nodeId"],
         response_type="json",
     )
     def get_output_from_webreport_node_execution(self, ticket: str, node_id: str, destination: str, name: str, container_id: str, filename: str) -> Response:
