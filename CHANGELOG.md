@@ -1,5 +1,15 @@
 # Changelog
 
+## [5.2.3](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v5.2.2...v5.2.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* add the collection parameter to get_document_language ([#178](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/178)) ([2e1a460](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/2e1a460c14490037d340b6b9d2361cac804ac4a4)), closes [#177](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/177)
+* **deps:** update dependency tox to v4.67.17 ([f4cb94b](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/f4cb94bda35b43036a86032e820422aa7d710f7a))
+* **deps:** update dependency ty to v0.0.113 ([#176](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/176)) ([3dd16df](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/3dd16dfdc030d6940ac1fb3cb6290ce700c3a3d1))
+* mark name and filename optional on the OpenText output endpoint ([#181](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/181)) ([64a8140](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/64a8140654214f35f352fb88c1a1e8fc78c368aa))
+
 ## [5.2.2](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v5.2.1...v5.2.2) (2026-12-01)
 
 
