@@ -51,6 +51,9 @@ from python_sbb_polarion.core.polarion_api._projects import (
     ProjectsEnumerationsMixin,
 )
 
+# Spaces (new in Polarion 2612)
+from python_sbb_polarion.core.polarion_api._spaces import SpacesMixin
+
 # Testruns
 from python_sbb_polarion.core.polarion_api._testruns import (
     TestrunsAttachmentsMixin,
@@ -111,6 +114,8 @@ class PolarionApiV1(
     PlansMixin,
     # Pages
     PagesMixin,
+    # Spaces
+    SpacesMixin,
     # License
     LicenseMixin,
     # LLMs
@@ -129,8 +134,8 @@ class PolarionApiV1(
 ):
     """Polarion REST API v1 - Full implementation.
 
-    Provides comprehensive access to the Polarion REST API v1 with ~284 operations
-    covering all resources (based on Polarion 2606):
+    Provides comprehensive access to the Polarion REST API v1 with ~304 operations
+    covering all resources (based on Polarion 2612):
 
     - **Workitems**: CRUD, attachments, comments, links, backlinks, approvals, test steps, work records
     - **Testruns**: CRUD, attachments, comments, records, step results, parameters
@@ -138,7 +143,8 @@ class PolarionApiV1(
     - **Projects**: CRUD, actions, enumerations, collections, fields metadata
     - **Plans**: CRUD, relationships
     - **Pages**: CRUD, attachments, comments, relationships (wiki pages)
-    - **License**: License management, slots, assignments
+    - **Spaces**: CRUD of project and repository Spaces
+    - **License**: License management, types, slots, slot relationships, assignments
     - **Custom Fields**: Global and project-level custom field definitions
     - **Global**: Enumerations, users, jobs, revisions, roles, groups, metadata
 

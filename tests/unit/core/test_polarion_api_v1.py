@@ -4370,5 +4370,277 @@ class TestPolarion2606New(unittest.TestCase):
         self.assertIn("/llms/actions/generateCompletion", call_args[0][0])
 
 
+# =============================================================================
+# Polarion 2612 New Endpoints Tests (20 methods)
+# =============================================================================
+
+
+class TestPolarion2612New(unittest.TestCase):
+    """Test new operations introduced in Polarion 2612."""
+
+    def setUp(self) -> None:
+        """Set up test fixtures."""
+        from python_sbb_polarion.core.polarion_api import PolarionApiV1
+
+        self.mock_connection: MagicMock = MagicMock()
+        self.api: PolarionApiV1 = PolarionApiV1(self.mock_connection)
+
+    def test_get_all_spaces(self) -> None:
+        """Test get_all_spaces without optional parameters."""
+        self.api.get_all_spaces()
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/all/spaces")
+        self.assertIsNone(call_args[1]["params"])
+
+    def test_get_all_spaces_with_params(self) -> None:
+        """Test get_all_spaces with all optional parameters."""
+        self.api.get_all_spaces(page_size=10, page_number=2, fields={"spaces": "id"}, include="project")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/all/spaces")
+        expected: dict[str, str] = {
+            PAGE_SIZE: "10",
+            PAGE_NUMBER: "2",
+            "fields[spaces]": "id",
+            "include": "project",
+        }
+        self.assertEqual(call_args[1]["params"], expected)
+
+    def test_get_project_spaces(self) -> None:
+        """Test get_project_spaces without optional parameters."""
+        self.api.get_project_spaces("project1")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces")
+        self.assertIsNone(call_args[1]["params"])
+
+    def test_get_project_spaces_with_params(self) -> None:
+        """Test get_project_spaces with all optional parameters."""
+        self.api.get_project_spaces("project1", page_size=10, page_number=2, fields={"spaces": "id"}, include="project")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces")
+        expected: dict[str, str] = {
+            PAGE_SIZE: "10",
+            PAGE_NUMBER: "2",
+            "fields[spaces]": "id",
+            "include": "project",
+        }
+        self.assertEqual(call_args[1]["params"], expected)
+
+    def test_create_project_spaces(self) -> None:
+        """Test create_project_spaces method."""
+        data: JsonDict = {
+            "data": [{"type": "spaces", "attributes": {"name": "space1", "title": "Space 1"}}],
+        }
+        self.api.create_project_spaces("project1", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_post.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_delete_project_spaces(self) -> None:
+        """Test delete_project_spaces method."""
+        data: JsonDict = {
+            "data": [{"type": "spaces", "id": "project1/space1"}],
+        }
+        self.api.delete_project_spaces("project1", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_delete.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_get_project_space(self) -> None:
+        """Test get_project_space without optional parameters."""
+        self.api.get_project_space("project1", "space1")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces/space1")
+        self.assertIsNone(call_args[1]["params"])
+
+    def test_get_project_space_with_params(self) -> None:
+        """Test get_project_space with fields and include."""
+        self.api.get_project_space("project1", "space1", fields={"spaces": "id"}, include="project")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces/space1")
+        expected: dict[str, str] = {
+            "fields[spaces]": "id",
+            "include": "project",
+        }
+        self.assertEqual(call_args[1]["params"], expected)
+
+    def test_update_project_space(self) -> None:
+        """Test update_project_space method."""
+        data: JsonDict = {
+            "data": {"type": "spaces", "id": "project1/space1", "attributes": {"title": "Space 1"}},
+        }
+        self.api.update_project_space("project1", "space1", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces/space1")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_delete_project_space(self) -> None:
+        """Test delete_project_space method."""
+        self.api.delete_project_space("project1", "space1")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_delete.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces/space1")
+        self.assertNotIn("data", call_args[1])
+
+    def test_get_repository_spaces(self) -> None:
+        """Test get_repository_spaces without optional parameters."""
+        self.api.get_repository_spaces()
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces")
+        self.assertIsNone(call_args[1]["params"])
+
+    def test_get_repository_spaces_with_params(self) -> None:
+        """Test get_repository_spaces with all optional parameters."""
+        self.api.get_repository_spaces(page_size=10, page_number=2, fields={"spaces": "id"}, include="project")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces")
+        expected: dict[str, str] = {
+            PAGE_SIZE: "10",
+            PAGE_NUMBER: "2",
+            "fields[spaces]": "id",
+            "include": "project",
+        }
+        self.assertEqual(call_args[1]["params"], expected)
+
+    def test_create_repository_spaces(self) -> None:
+        """Test create_repository_spaces method."""
+        data: JsonDict = {
+            "data": [{"type": "spaces", "attributes": {"name": "space1", "title": "Space 1"}}],
+        }
+        self.api.create_repository_spaces(data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_post.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_delete_repository_spaces(self) -> None:
+        """Test delete_repository_spaces method."""
+        data: JsonDict = {
+            "data": [{"type": "spaces", "id": "space1"}],
+        }
+        self.api.delete_repository_spaces(data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_delete.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_get_repository_space(self) -> None:
+        """Test get_repository_space without optional parameters."""
+        self.api.get_repository_space("space1")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces/space1")
+        self.assertIsNone(call_args[1]["params"])
+
+    def test_get_repository_space_with_params(self) -> None:
+        """Test get_repository_space with fields and include."""
+        self.api.get_repository_space("space1", fields={"spaces": "id"}, include="project")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces/space1")
+        expected: dict[str, str] = {
+            "fields[spaces]": "id",
+            "include": "project",
+        }
+        self.assertEqual(call_args[1]["params"], expected)
+
+    def test_update_repository_space(self) -> None:
+        """Test update_repository_space method."""
+        data: JsonDict = {
+            "data": {"type": "spaces", "id": "space1", "attributes": {"title": "Space 1"}},
+        }
+        self.api.update_repository_space("space1", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces/space1")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_delete_repository_space(self) -> None:
+        """Test delete_repository_space method."""
+        self.api.delete_repository_space("space1")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_delete.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/spaces/space1")
+        self.assertNotIn("data", call_args[1])
+
+    def test_get_license_types(self) -> None:
+        """Test get_license_types without optional parameters."""
+        self.api.get_license_types()
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/license/types")
+        self.assertIsNone(call_args[1]["params"])
+
+    def test_get_license_types_with_params(self) -> None:
+        """Test get_license_types with all optional parameters."""
+        self.api.get_license_types(page_size=10, page_number=2, fields={"spaces": "id"})
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/license/types")
+        expected: dict[str, str] = {
+            PAGE_SIZE: "10",
+            PAGE_NUMBER: "2",
+            "fields[spaces]": "id",
+        }
+        self.assertEqual(call_args[1]["params"], expected)
+
+    def test_get_license_slot_relationships(self) -> None:
+        """Test get_license_slot_relationships without optional parameters."""
+        self.api.get_license_slot_relationships("ALM", "named", "group1", "users")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/license/types/ALM/slots/named/group1/relationships/users")
+        self.assertIsNone(call_args[1]["params"])
+
+    def test_get_license_slot_relationships_with_params(self) -> None:
+        """Test get_license_slot_relationships with all optional parameters."""
+        self.api.get_license_slot_relationships("ALM", "named", "group1", "users", page_size=10, page_number=2, fields={"spaces": "id"}, include="project", revision="42")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/license/types/ALM/slots/named/group1/relationships/users")
+        expected: dict[str, str] = {
+            PAGE_SIZE: "10",
+            PAGE_NUMBER: "2",
+            "fields[spaces]": "id",
+            "include": "project",
+            "revision": "42",
+        }
+        self.assertEqual(call_args[1]["params"], expected)
+
+    def test_create_license_slot_relationships(self) -> None:
+        """Test create_license_slot_relationships method."""
+        data: JsonDict = {
+            "data": [{"type": "users", "id": "user1"}],
+        }
+        self.api.create_license_slot_relationships("ALM", "named", "group1", "users", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_post.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/license/types/ALM/slots/named/group1/relationships/users")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_update_license_slot_relationships(self) -> None:
+        """Test update_license_slot_relationships method."""
+        data: JsonDict = {
+            "data": [{"type": "users", "id": "user1"}],
+        }
+        self.api.update_license_slot_relationships("ALM", "named", "group1", "users", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/license/types/ALM/slots/named/group1/relationships/users")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_delete_license_slot_relationships(self) -> None:
+        """Test delete_license_slot_relationships method."""
+        data: JsonDict = {
+            "data": [{"type": "users", "id": "user1"}],
+        }
+        self.api.delete_license_slot_relationships("ALM", "named", "group1", "users", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_delete.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/license/types/ALM/slots/named/group1/relationships/users")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_update_document_parts(self) -> None:
+        """Test update_document_parts method."""
+        data: JsonDict = {
+            "data": [{"type": "document_parts", "id": "project1/space1/doc1/heading_EL-1", "attributes": {"headingText": "Heading"}}],
+        }
+        self.api.update_document_parts("project1", "space1", "doc1", data)
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/projects/project1/spaces/space1/documents/doc1/parts")
+        self.assertEqual(call_args[1]["data"], data)
+
+    def test_get_user_fields_metadata(self) -> None:
+        """Test get_user_fields_metadata method."""
+        self.api.get_user_fields_metadata("user1")
+        call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_get.call_args
+        self.assertEqual(call_args[0][0], "/polarion/rest/v1/users/user1/actions/getFieldsMetadata")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -345,3 +345,218 @@ class LicenseMixin(BaseMixin):
         """
         url: str = f"{self.base_url}/license/assignments/{user_id}"
         return self.polarion_connection.api_request_patch(url, data=data)
+
+    # New endpoints in Polarion 2612
+
+    @restapi_endpoint(
+        method="GET",
+        path="/license/types",
+        query_params={
+            PAGE_SIZE: "page_size",
+            PAGE_NUMBER: "page_number",
+            "fields": "fields",
+        },
+        response_type="json",
+    )
+    def get_license_types(
+        self,
+        page_size: int | None = None,
+        page_number: int | None = None,
+        fields: SparseFields | None = None,
+    ) -> Response:
+        """Get the available license types.
+
+        Note: Not supported by cloud-based Polarion X.
+
+        Args:
+            page_size: Number of items per page
+            page_number: Page number (1-based)
+            fields: JSON:API sparse fieldsets dict (e.g., {"license_types": "@all"})
+
+        Returns:
+            Response: List of license types from API
+        """
+        url: str = f"{self.base_url}/license/types"
+        params: dict[str, str] = {}
+        if page_size is not None:
+            params[PAGE_SIZE] = str(page_size)
+        if page_number is not None:
+            params[PAGE_NUMBER] = str(page_number)
+        self._add_sparse_fields(params, fields)
+        return self.polarion_connection.api_request_get(url, params=params or None)
+
+    @restapi_endpoint(
+        method="GET",
+        path="/license/types/{typeId}/slots/{model}/{group}/relationships/{relationshipId}",
+        path_params={
+            "typeId": "type_id",
+            "model": "model",
+            "group": "group",
+            "relationshipId": "relationship_id",
+        },
+        query_params={
+            PAGE_SIZE: "page_size",
+            PAGE_NUMBER: "page_number",
+            "fields": "fields",
+            "include": "include",
+            "revision": "revision",
+        },
+        required_params=["typeId", "model", "group", "relationshipId"],
+        response_type="json",
+    )
+    def get_license_slot_relationships(
+        self,
+        type_id: str,
+        model: str,
+        group: str,
+        relationship_id: str,
+        page_size: int | None = None,
+        page_number: int | None = None,
+        fields: SparseFields | None = None,
+        include: str | None = None,
+        revision: str | None = None,
+    ) -> Response:
+        """Get the relationships of a license slot.
+
+        Note: Not supported by cloud-based Polarion X.
+
+        Args:
+            type_id: License type identifier
+            model: License model
+            group: License group
+            relationship_id: Relationship identifier
+            page_size: Number of items per page
+            page_number: Page number (1-based)
+            fields: JSON:API sparse fieldsets dict (e.g., {"users": "@all"})
+            include: Include related resources
+            revision: Specific revision
+
+        Returns:
+            Response: List of relationships from API
+        """
+        url: str = f"{self.base_url}/license/types/{type_id}/slots/{model}/{group}/relationships/{relationship_id}"
+        params: dict[str, str] = {}
+        if page_size is not None:
+            params[PAGE_SIZE] = str(page_size)
+        if page_number is not None:
+            params[PAGE_NUMBER] = str(page_number)
+        self._add_sparse_fields(params, fields)
+        if include:
+            params["include"] = include
+        if revision:
+            params["revision"] = revision
+        return self.polarion_connection.api_request_get(url, params=params or None)
+
+    @restapi_endpoint(
+        method="POST",
+        path="/license/types/{typeId}/slots/{model}/{group}/relationships/{relationshipId}",
+        path_params={
+            "typeId": "type_id",
+            "model": "model",
+            "group": "group",
+            "relationshipId": "relationship_id",
+        },
+        body_param="data",
+        required_params=["typeId", "model", "group", "relationshipId", "__request_body__"],
+        response_type="json",
+    )
+    def create_license_slot_relationships(
+        self,
+        type_id: str,
+        model: str,
+        group: str,
+        relationship_id: str,
+        data: JsonDict,
+    ) -> Response:
+        """Create relationships of a license slot.
+
+        Note: Not supported by cloud-based Polarion X.
+
+        Args:
+            type_id: License type identifier
+            model: License model
+            group: License group
+            relationship_id: Relationship identifier
+            data: Relationships data in JSON:API format
+
+        Returns:
+            Response: Creation result from API
+        """
+        url: str = f"{self.base_url}/license/types/{type_id}/slots/{model}/{group}/relationships/{relationship_id}"
+        return self.polarion_connection.api_request_post(url, data=data)
+
+    @restapi_endpoint(
+        method="PATCH",
+        path="/license/types/{typeId}/slots/{model}/{group}/relationships/{relationshipId}",
+        path_params={
+            "typeId": "type_id",
+            "model": "model",
+            "group": "group",
+            "relationshipId": "relationship_id",
+        },
+        body_param="data",
+        required_params=["typeId", "model", "group", "relationshipId", "__request_body__"],
+        response_type="json",
+    )
+    def update_license_slot_relationships(
+        self,
+        type_id: str,
+        model: str,
+        group: str,
+        relationship_id: str,
+        data: JsonDict,
+    ) -> Response:
+        """Update relationships of a license slot.
+
+        Note: Not supported by cloud-based Polarion X.
+
+        Args:
+            type_id: License type identifier
+            model: License model
+            group: License group
+            relationship_id: Relationship identifier
+            data: Relationships data in JSON:API format
+
+        Returns:
+            Response: Update result from API
+        """
+        url: str = f"{self.base_url}/license/types/{type_id}/slots/{model}/{group}/relationships/{relationship_id}"
+        return self.polarion_connection.api_request_patch(url, data=data)
+
+    @restapi_endpoint(
+        method="DELETE",
+        path="/license/types/{typeId}/slots/{model}/{group}/relationships/{relationshipId}",
+        path_params={
+            "typeId": "type_id",
+            "model": "model",
+            "group": "group",
+            "relationshipId": "relationship_id",
+        },
+        body_param="data",
+        required_params=["typeId", "model", "group", "relationshipId", "__request_body__"],
+        response_type="json",
+    )
+    def delete_license_slot_relationships(
+        self,
+        type_id: str,
+        model: str,
+        group: str,
+        relationship_id: str,
+        data: JsonDict,
+    ) -> Response:
+        """Delete relationships of a license slot.
+
+        Note: Not supported by cloud-based Polarion X.
+
+        Args:
+            type_id: License type identifier
+            model: License model
+            group: License group
+            relationship_id: Relationship identifier
+            data: Relationships to delete in JSON:API format
+
+        Returns:
+            Response: Deletion result from API
+        """
+        url: str = f"{self.base_url}/license/types/{type_id}/slots/{model}/{group}/relationships/{relationship_id}"
+        return self.polarion_connection.api_request_delete(url, data=data)
