@@ -4428,7 +4428,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_create_project_spaces(self) -> None:
         """Test create_project_spaces method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": [{"type": "spaces", "attributes": {"name": "space1", "title": "Space 1"}}],
         }
         self.api.create_project_spaces("project1", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_post.call_args
@@ -4438,7 +4438,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_delete_project_spaces(self) -> None:
         """Test delete_project_spaces method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": [{"type": "spaces", "id": "project1/space1"}],
         }
         self.api.delete_project_spaces("project1", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_delete.call_args
@@ -4466,7 +4466,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_update_project_space(self) -> None:
         """Test update_project_space method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": {"type": "spaces", "id": "project1/space1", "attributes": {"title": "Space 1"}},
         }
         self.api.update_project_space("project1", "space1", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
@@ -4503,7 +4503,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_create_repository_spaces(self) -> None:
         """Test create_repository_spaces method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": [{"type": "spaces", "attributes": {"name": "space1", "title": "Space 1"}}],
         }
         self.api.create_repository_spaces(data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_post.call_args
@@ -4541,7 +4541,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_update_repository_space(self) -> None:
         """Test update_repository_space method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": {"type": "spaces", "id": "space1", "attributes": {"title": "Space 1"}},
         }
         self.api.update_repository_space("space1", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
@@ -4598,7 +4598,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_create_license_slot_relationships(self) -> None:
         """Test create_license_slot_relationships method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": [{"type": "users", "id": "user1"}],
         }
         self.api.create_license_slot_relationships("ALM", "named", "group1", "users", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_post.call_args
@@ -4608,7 +4608,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_update_license_slot_relationships(self) -> None:
         """Test update_license_slot_relationships method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": [{"type": "users", "id": "user1"}],
         }
         self.api.update_license_slot_relationships("ALM", "named", "group1", "users", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
@@ -4618,7 +4618,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_delete_license_slot_relationships(self) -> None:
         """Test delete_license_slot_relationships method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": [{"type": "users", "id": "user1"}],
         }
         self.api.delete_license_slot_relationships("ALM", "named", "group1", "users", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_delete.call_args
@@ -4628,7 +4628,7 @@ class TestPolarion2612New(unittest.TestCase):
     def test_update_document_parts(self) -> None:
         """Test update_document_parts method."""
         data: JsonDict = {
-            "data": [{"type": "spaces", "id": "space1"}],
+            "data": [{"type": "document_parts", "id": "project1/space1/doc1/heading_EL-1", "attributes": {"headingText": "Heading"}}],
         }
         self.api.update_document_parts("project1", "space1", "doc1", data)
         call_args: tuple[tuple[str, ...], dict[str, object]] = self.mock_connection.api_request_patch.call_args
