@@ -1,5 +1,26 @@
 # Changelog
 
+## [6.0.0](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v5.2.3...v6.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* check_dle_toolbar_config() and check_live_report_config() are removed.
+* ImageDensity is no longer exported by python_sbb_polarion.extensions and python_sbb_polarion.extensions.pdf_exporter.
+
+### Features
+
+* follow the toolbar appearance API of the exporters ([#190](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/190)) ([c5f9041](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/c5f904111a42bd1471471643f4f923d7b9ffc891)), closes [#189](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/189)
+* remove ImageDensity ([#185](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/185)) ([d51aee3](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/d51aee32efd7a26ef1305919e9a4b2690333400b)), closes [#160](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/160)
+* support the Polarion 2612 REST API ([#183](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/183)) ([a56fcff](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/a56fcffec682d3cd00fdaa5883b2b266244b3152)), closes [#182](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/182)
+
+
+### Bug Fixes
+
+* **deps:** update dependency tox to v4.67.19 ([#187](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/187)) ([1539f4a](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/1539f4a6cee340e10815d04b682400f7c688a1d0))
+* **deps:** update dependency ty to v0.0.115 ([2b8b605](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/2b8b605a878dbf9c938430db3f265d95ece3bd4b))
+* **deps:** update dependency ty to v1 ([#188](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/188)) ([f85854d](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/f85854d04c6f7a30bff33f754b4f3fb0469d11f9))
+
 ## [5.2.3](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v5.2.2...v5.2.3) (2026-12-03)
 
 
