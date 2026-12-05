@@ -7,10 +7,8 @@ https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.*
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from python_sbb_polarion.extensions._collection_checker._types import ReportFormat
-from python_sbb_polarion.extensions._pdf_exporter._types import PdfVariant, deprecated_type
+from python_sbb_polarion.extensions._pdf_exporter._types import PdfVariant
 from python_sbb_polarion.extensions._shared_exporter_types import (
     CommentsRenderType,
     ConverterJobStatus,
@@ -42,10 +40,6 @@ from python_sbb_polarion.extensions.strictdoc_exporter import PolarionStrictDocE
 from python_sbb_polarion.extensions.test_data import PolarionTestDataApi
 from python_sbb_polarion.extensions.vcontext import PolarionVContextApi
 from python_sbb_polarion.extensions.xml_repair import PolarionXmlRepairApi
-
-
-if TYPE_CHECKING:
-    from python_sbb_polarion.extensions._pdf_exporter._types import ImageDensity as ImageDensity
 
 
 __all__ = [
@@ -82,11 +76,3 @@ __all__ = [
     "ReportFormat",
     "WebhookAuthType",
 ]
-
-
-# Runtime only: a type checker would type every unknown name by it, so a typo would pass the check
-if not TYPE_CHECKING:
-
-    def __getattr__(name: str) -> type[ImageDensity]:
-        """Resolve the deprecated ImageDensity, with a DeprecationWarning."""
-        return deprecated_type(__name__, name)
