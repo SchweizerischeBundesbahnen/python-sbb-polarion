@@ -21,7 +21,6 @@ class SharedExporterConfigurationMixin(BaseMixin):
     This mixin provides common methods for:
     - CORS configuration check
     - Default settings check
-    - DLE toolbar configuration check
     - Document properties pane configuration check
     """
 
@@ -64,21 +63,6 @@ class SharedExporterConfigurationMixin(BaseMixin):
         if scope:
             params["scope"] = scope
         return self.polarion_connection.api_request_get(url, params=params or None)
-
-    @restapi_endpoint(
-        method="GET",
-        path="/api/configuration/dle-toolbar-config",
-        required_params=[],
-        response_type="json",
-    )
-    def check_dle_toolbar_config(self) -> Response:
-        """Check DLE toolbar configuration.
-
-        Returns:
-            Response: Response object from the API call
-        """
-        url: str = f"{self.rest_api_url}/configuration/dle-toolbar-config"
-        return self.polarion_connection.api_request_get(url)
 
     @restapi_endpoint(
         method="GET",

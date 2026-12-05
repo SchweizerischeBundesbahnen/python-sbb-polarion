@@ -236,16 +236,6 @@ class TestPolarionPdfExporterApi(unittest.TestCase):
     # Configuration Checks
     # =========================================================================
 
-    def test_check_live_report_config(self) -> None:
-        """Test check_live_report_config method"""
-        mock_response = Mock()
-        self.mock_connection.api_request_get.return_value = mock_response
-
-        result: Response = self.api.check_live_report_config()
-
-        self.mock_connection.api_request_get.assert_called_once_with("/polarion/pdf-exporter/rest/api/configuration/live-report-config")
-        self.assertEqual(result, mock_response)
-
     def test_check_weasyprint(self) -> None:
         """Test check_weasyprint method"""
         mock_response = Mock()
@@ -314,16 +304,6 @@ class TestPolarionPdfExporterApi(unittest.TestCase):
         result: Response = self.api.check_document_properties_pane_config(scope="project/test")
 
         self.mock_connection.api_request_get.assert_called_once_with("/polarion/pdf-exporter/rest/api/configuration/document-properties-pane-config", params={"scope": "project/test"})
-        self.assertEqual(result, mock_response)
-
-    def test_check_dle_toolbar_config(self) -> None:
-        """Test check_dle_toolbar_config method"""
-        mock_response = Mock()
-        self.mock_connection.api_request_get.return_value = mock_response
-
-        result: Response = self.api.check_dle_toolbar_config()
-
-        self.mock_connection.api_request_get.assert_called_once_with("/polarion/pdf-exporter/rest/api/configuration/dle-toolbar-config")
         self.assertEqual(result, mock_response)
 
     def test_check_cors_config(self) -> None:
@@ -853,6 +833,26 @@ class TestPolarionPdfExporterApi(unittest.TestCase):
         result: Response = self.api.get_project_name("test_project")
 
         self.mock_connection.api_request_get.assert_called_once_with("/polarion/pdf-exporter/rest/api/projects/test_project/name", headers={Header.ACCEPT: MediaType.PLAIN})
+        self.assertEqual(result, mock_response)
+
+    def test_get_toolbar_appearance(self) -> None:
+        """Test get_toolbar_appearance method with a project"""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        result: Response = self.api.get_toolbar_appearance("test_project")
+
+        self.mock_connection.api_request_get.assert_called_once_with("/polarion/pdf-exporter/rest/api/appearance", params={"projectId": "test_project"})
+        self.assertEqual(result, mock_response)
+
+    def test_get_toolbar_appearance_global_scope(self) -> None:
+        """Test get_toolbar_appearance method without a project"""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        result: Response = self.api.get_toolbar_appearance()
+
+        self.mock_connection.api_request_get.assert_called_once_with("/polarion/pdf-exporter/rest/api/appearance", params=None)
         self.assertEqual(result, mock_response)
 
     # =========================================================================

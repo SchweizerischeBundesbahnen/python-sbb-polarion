@@ -22,7 +22,6 @@ class ConfigurationMixin(SharedExporterConfigurationMixin):
     Common methods inherited from SharedExporterConfigurationMixin:
     - check_cors_config() - Check CORS configuration
     - check_default_settings(scope) - Check default settings
-    - check_dle_toolbar_config() - Check DLE toolbar configuration
     - check_document_properties_pane_config(scope) - Check document properties pane
 
     DOCX-specific methods:
