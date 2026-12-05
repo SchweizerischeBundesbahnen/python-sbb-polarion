@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from python_sbb_polarion.core.base import PolarionGenericExtensionApi, PolarionGenericExtensionSettingsApi
-from python_sbb_polarion.extensions._base import RolesMixin
+from python_sbb_polarion.extensions._base import RolesMixin, ToolbarAppearanceMixin
 from python_sbb_polarion.extensions._strictdoc_exporter import ExportMixin
 
 
@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 class PolarionStrictDocExporterApi(
     RolesMixin,
+    ToolbarAppearanceMixin,
     ExportMixin,
     PolarionGenericExtensionSettingsApi,
     PolarionGenericExtensionApi,
@@ -23,6 +24,7 @@ class PolarionStrictDocExporterApi(
 
     This class combines all StrictDoc exporter functionality through mixins:
     - RolesMixin: Roles available for the extension
+    - ToolbarAppearanceMixin: Toolbar buttons to display
     - ExportMixin: Live document export operations and the bulk export widget
     - PolarionGenericExtensionSettingsApi: Generic settings endpoints
     """
