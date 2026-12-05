@@ -115,6 +115,19 @@ class TestPolarionStrictDocExporterApi(unittest.TestCase):
             params={"scope": "project/project1/"},
         )
 
+    def test_get_toolbar_appearance(self) -> None:
+        """Test get_toolbar_appearance from ToolbarAppearanceMixin."""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        response: Response = self.api.get_toolbar_appearance(project_id="project1")
+
+        self.assertEqual(response, mock_response)
+        self.mock_connection.api_request_get.assert_called_once_with(
+            f"{self.api.rest_api_url}/appearance",
+            params={"projectId": "project1"},
+        )
+
     # =========================================================================
     # Settings Mixin Methods (from PolarionGenericExtensionSettingsApi)
     # =========================================================================
