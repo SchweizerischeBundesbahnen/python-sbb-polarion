@@ -639,7 +639,8 @@ class TestContainersHelper:
                 if lines and lines[-1].strip():
                     logger.info("Using the secret of the admin from the Secrets Manager of the container as the initial password")
                     return lines[-1].strip()
-            logger.info("Reading the Secrets Manager of the container failed (attempt %d of %d, exit code %s)", attempt, SECRETS_READ_ATTEMPTS, exit_code)
+            # Nothing of the answer is logged: it comes from the same call as the secret
+            logger.info("Reading the Secrets Manager of the container failed (attempt %d of %d)", attempt, SECRETS_READ_ATTEMPTS)
             if attempt < SECRETS_READ_ATTEMPTS:
                 time.sleep(SECRETS_READ_INTERVAL_SEC)
         raise PolarionStartupError(f"Cannot read the secret of the admin from the Secrets Manager of the container after {SECRETS_READ_ATTEMPTS} attempts, last exit code: {exit_code}")
