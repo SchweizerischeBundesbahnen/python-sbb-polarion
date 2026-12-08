@@ -28,6 +28,7 @@ from python_sbb_polarion.util.argparse import get_script_arguments
 
 if TYPE_CHECKING:
     import argparse
+    from collections.abc import Iterator
 
     from docker.models.networks import Network
     from requests import Response
@@ -41,6 +42,16 @@ logger = logging.getLogger(__name__)
 TIMEOUT_IN_SEC = 300
 DEFAULT_TIMEZONE = "Etc/UTC"
 INITIAL_LOGIN = "admin"
+# The installer of Polarion 2612 generates the initial password of the admin, keeps it in the Secrets Manager of
+# Polarion under this entry and stores its hash in the database, which Polarion 2612 reads passwords from. An image
+# without the Secrets Manager, as of Polarion 2606, still has the password of INITIAL_LOGIN.
+SECRETS_CLI_PATH = "/opt/polarion/polarion/secrets-cli/secrets-cli.sh"
+SECRETS_MANAGER_ADMIN_ENTRY = "polarion.admin.user.password.key"
+# The exit code of the read when the image has no Secrets Manager CLI, the only case which falls back to INITIAL_LOGIN
+SECRETS_CLI_ABSENT_EXIT_CODE = 127
+# Polarion can be reading the Secrets Manager itself while it starts, so a failed read is tried again
+ADMIN_LOOKUP_ATTEMPTS = 5
+ADMIN_LOOKUP_INTERVAL_SEC = 3
 POLARION_EXTENSIONS_PATH = "/opt/polarion/polarion/extensions/"
 DEFAULT_ADMIN_UTILITY_VERSION = "5.0.3"
 DEFAULT_TEST_DATA_VERSION = "5.1.0"
@@ -402,7 +413,7 @@ class TestContainersHelper:
             time.sleep(10)
 
             # Setup container: activate license and create token
-            token: str = self.setup_polarion_container(base_url)
+            token: str = self.setup_polarion_container(base_url, self.read_initial_password(container))
         except Exception as ex:
             self.tear_down()
             raise ContainerSetupError("Cannot setup Polarion container: " + str(ex)) from ex
@@ -594,8 +605,49 @@ class TestContainersHelper:
             self.network.remove()
 
     @staticmethod
-    def setup_polarion_container(base_url: str) -> str:
-        polarion_connection: PolarionRestApiConnection = PolarionRestApiConnection(url=base_url, username=INITIAL_LOGIN, password=INITIAL_LOGIN)
+    def read_initial_password(container: DockerContainer) -> str:
+        """Read the initial password of the admin from the Secrets Manager of a started container.
+
+        Only an image without the Secrets Manager CLI, as of Polarion 2606, falls back to INITIAL_LOGIN. A CLI which
+        fails or answers nothing is asked again, and raises at last: a silent fallback would end in a 401 on Polarion
+        2612 whose cause nobody sees.
+
+        Args:
+            container: Started Polarion container
+
+        Returns:
+            str: The secret of the admin, or INITIAL_LOGIN for an image without the Secrets Manager CLI
+
+        Raises:
+            PolarionStartupError: If the CLI is there but gives no secret after all attempts
+        """
+        # stderr is dropped: the CLI writes its messages there, and only the secret must end up in the output
+        command: list[str] = [
+            "sh",
+            "-c",
+            f"[ -x {SECRETS_CLI_PATH} ] || exit {SECRETS_CLI_ABSENT_EXIT_CODE}; {SECRETS_CLI_PATH} get --key {SECRETS_MANAGER_ADMIN_ENTRY} 2>/dev/null",
+        ]
+        exit_code: int | None = None
+        for attempt in range(1, ADMIN_LOOKUP_ATTEMPTS + 1):
+            output: bytes | Iterator[bytes]
+            exit_code, output = container.exec(command)
+            if exit_code == SECRETS_CLI_ABSENT_EXIT_CODE:
+                logger.info("The container has no Secrets Manager CLI, using the default initial password")
+                return INITIAL_LOGIN
+            if exit_code == 0 and isinstance(output, bytes):
+                lines: list[str] = output.decode("utf-8").strip().splitlines()
+                if lines and lines[-1].strip():
+                    logger.info("Using the secret of the admin from the Secrets Manager of the container as the initial password")
+                    return lines[-1].strip()
+            # Nothing of the answer is logged: it comes from the same call as the secret
+            logger.info("Reading the Secrets Manager of the container failed (attempt %d of %d)", attempt, ADMIN_LOOKUP_ATTEMPTS)
+            if attempt < ADMIN_LOOKUP_ATTEMPTS:
+                time.sleep(ADMIN_LOOKUP_INTERVAL_SEC)
+        raise PolarionStartupError(f"Cannot read the secret of the admin from the Secrets Manager of the container after {ADMIN_LOOKUP_ATTEMPTS} attempts, last exit code: {exit_code}")
+
+    @staticmethod
+    def setup_polarion_container(base_url: str, initial_password: str = INITIAL_LOGIN) -> str:
+        polarion_connection: PolarionRestApiConnection = PolarionRestApiConnection(url=base_url, username=INITIAL_LOGIN, password=initial_password)
         polarion_admin_utility_api: PolarionAdminUtilityApi = ExtensionApiFactory.get_extension_api_by_name(extension_name="admin-utility", polarion_connection=polarion_connection)
         TestContainersHelper.wait_for_start_and_activate(polarion_admin_utility_api)
         return TestContainersHelper.issue_security_token(polarion_admin_utility_api)

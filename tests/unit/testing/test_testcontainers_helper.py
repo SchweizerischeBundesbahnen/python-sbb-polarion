@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import zoneinfo
 from http import HTTPStatus
+from typing import TYPE_CHECKING
 from unittest.mock import Mock, patch
 
 import docker
@@ -16,6 +17,7 @@ import docker.errors
 
 from python_sbb_polarion.extensions.admin_utility import PolarionAdminUtilityApi
 from python_sbb_polarion.testing.testcontainers_helper import (
+    INITIAL_LOGIN,
     WEASYPRINT_NETWORK,
     ArtifactInfo,
     ContainerSetupError,
@@ -25,6 +27,10 @@ from python_sbb_polarion.testing.testcontainers_helper import (
     TestContainersHelper,
 )
 from python_sbb_polarion.types import MediaType
+
+
+if TYPE_CHECKING:
+    from unittest.mock import _patch
 
 
 class TestExceptionClasses(unittest.TestCase):
@@ -1252,6 +1258,12 @@ class TestTestContainersHelperStageBulkProcessingCa(unittest.TestCase):
 class TestTestContainersHelperCreatePolarionContainer(unittest.TestCase):
     """Test TestContainersHelper.create_polarion_container method."""
 
+    def setUp(self) -> None:
+        # A mock container answers no command of the Secrets Manager; the read has tests of its own
+        patcher: _patch[Mock] = patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.read_initial_password", return_value=INITIAL_LOGIN)
+        self.mock_read_initial_password: Mock = patcher.start()
+        self.addCleanup(patcher.stop)
+
     @patch("python_sbb_polarion.testing.testcontainers_helper.time.sleep")
     @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.setup_polarion_container")
     @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.prepare_systest_extensions")
@@ -1271,6 +1283,7 @@ class TestTestContainersHelperCreatePolarionContainer(unittest.TestCase):
         mock_container.with_volume_mapping.return_value = mock_container
         mock_container.with_env.return_value = mock_container
         mock_docker_container_class.return_value = mock_container
+        self.mock_read_initial_password.return_value = GENERATED_VALUE
 
         mock_setup.return_value = "test-token-abc"
 
@@ -1289,7 +1302,8 @@ class TestTestContainersHelperCreatePolarionContainer(unittest.TestCase):
         mock_prepare.assert_called_once_with("pdf-exporter", params)
         mock_container.with_volume_mapping.assert_called_once_with("/tmp/systest", "/opt/polarion/polarion/extensions/")
         mock_container.start.assert_called_once()
-        mock_setup.assert_called_once_with("http://localhost:8080")
+        self.mock_read_initial_password.assert_called_once_with(mock_container)
+        mock_setup.assert_called_once_with("http://localhost:8080", GENERATED_VALUE)
         self.assertEqual(helper.polarion_container, mock_container)
 
     @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.join_network")
@@ -1567,6 +1581,79 @@ class TestTestContainersHelperSetupPolarionContainer(unittest.TestCase):
         mock_factory.assert_called_once_with(extension_name="admin-utility", polarion_connection=mock_connection)
         mock_wait.assert_called_once_with(mock_admin_api)
         mock_issue_token.assert_called_once_with(mock_admin_api)
+
+
+GENERATED_VALUE: str = "generated-initial-value"
+
+
+class TestTestContainersHelperReadInitialPassword(unittest.TestCase):
+    """Test TestContainersHelper.read_initial_password method."""
+
+    def test_reads_the_generated_value_of_polarion_2612(self) -> None:
+        """An image of Polarion 2612 keeps the generated initial password of the admin in its Secrets Manager."""
+        container = Mock()
+        container.exec.return_value = (0, f"{GENERATED_VALUE}\n".encode())
+
+        self.assertEqual(GENERATED_VALUE, TestContainersHelper.read_initial_password(container))
+        container.exec.assert_called_once_with(
+            [
+                "sh",
+                "-c",
+                "[ -x /opt/polarion/polarion/secrets-cli/secrets-cli.sh ] || exit 127; /opt/polarion/polarion/secrets-cli/secrets-cli.sh get --key polarion.admin.user.password.key 2>/dev/null",
+            ]
+        )
+
+    def test_falls_back_to_the_initial_login_without_the_secrets_manager(self) -> None:
+        """An image of Polarion 2606 has no Secrets Manager CLI: the admin still logs in with the initial login."""
+        container = Mock()
+        container.exec.return_value = (127, b"")
+
+        self.assertEqual(INITIAL_LOGIN, TestContainersHelper.read_initial_password(container))
+        container.exec.assert_called_once()
+
+    @patch("python_sbb_polarion.testing.testcontainers_helper.time.sleep")
+    def test_tries_again_when_the_read_fails(self, mock_sleep: Mock) -> None:
+        """Polarion can be reading the Secrets Manager itself while it starts, so a failed or empty read is tried again."""
+        container = Mock()
+        container.exec.side_effect = [(1, b""), (0, b""), (0, f"{GENERATED_VALUE}\n".encode())]
+
+        self.assertEqual(GENERATED_VALUE, TestContainersHelper.read_initial_password(container))
+        self.assertEqual(3, container.exec.call_count)
+        self.assertEqual(2, mock_sleep.call_count)
+        mock_sleep.assert_called_with(3)
+
+    @patch("python_sbb_polarion.testing.testcontainers_helper.time.sleep")
+    def test_raises_when_the_secrets_manager_gives_nothing(self, mock_sleep: Mock) -> None:
+        """A CLI which never gives the secret raises, rather than falling back to a login Polarion 2612 rejects with 401."""
+        container = Mock()
+        container.exec.return_value = (1, b"")
+
+        with self.assertRaises(PolarionStartupError) as context:
+            TestContainersHelper.read_initial_password(container)
+
+        self.assertIn("after 5 attempts, last exit code: 1", str(context.exception))
+        self.assertEqual(5, container.exec.call_count)
+        self.assertEqual(4, mock_sleep.call_count)
+
+    def test_does_not_hide_an_error_of_docker(self) -> None:
+        """An error of the Docker API is not taken for an image without the Secrets Manager."""
+        container = Mock()
+        container.exec.side_effect = docker.errors.APIError("exec failed")
+
+        with self.assertRaises(docker.errors.APIError):
+            TestContainersHelper.read_initial_password(container)
+
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.issue_security_token")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.wait_for_start_and_activate")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.ExtensionApiFactory.get_extension_api_by_name")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.PolarionRestApiConnection")
+    def test_setup_logs_in_with_the_given_value(self, mock_connection_class: Mock, mock_factory: Mock, mock_wait: Mock, mock_issue_token: Mock) -> None:
+        """setup_polarion_container logs in as the admin with the initial password it is given."""
+        mock_issue_token.return_value = "token"
+
+        TestContainersHelper.setup_polarion_container("http://localhost:8080", GENERATED_VALUE)
+
+        mock_connection_class.assert_called_once_with(url="http://localhost:8080", username="admin", password=GENERATED_VALUE)
 
 
 class TestTestContainersHelperWaitForStartAndActivate(unittest.TestCase):
