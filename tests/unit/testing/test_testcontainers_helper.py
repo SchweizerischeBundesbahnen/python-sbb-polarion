@@ -16,6 +16,7 @@ import docker.errors
 
 from python_sbb_polarion.extensions.admin_utility import PolarionAdminUtilityApi
 from python_sbb_polarion.testing.testcontainers_helper import (
+    INITIAL_LOGIN,
     WEASYPRINT_NETWORK,
     ArtifactInfo,
     ContainerSetupError,
@@ -1270,6 +1271,7 @@ class TestTestContainersHelperCreatePolarionContainer(unittest.TestCase):
         mock_container.with_name.return_value = mock_container
         mock_container.with_volume_mapping.return_value = mock_container
         mock_container.with_env.return_value = mock_container
+        mock_container.exec.return_value = (0, f"{GENERATED_VALUE}\n".encode())
         mock_docker_container_class.return_value = mock_container
 
         mock_setup.return_value = "test-token-abc"
@@ -1289,7 +1291,7 @@ class TestTestContainersHelperCreatePolarionContainer(unittest.TestCase):
         mock_prepare.assert_called_once_with("pdf-exporter", params)
         mock_container.with_volume_mapping.assert_called_once_with("/tmp/systest", "/opt/polarion/polarion/extensions/")
         mock_container.start.assert_called_once()
-        mock_setup.assert_called_once_with("http://localhost:8080")
+        mock_setup.assert_called_once_with("http://localhost:8080", GENERATED_VALUE)
         self.assertEqual(helper.polarion_container, mock_container)
 
     @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.join_network")
@@ -1567,6 +1569,54 @@ class TestTestContainersHelperSetupPolarionContainer(unittest.TestCase):
         mock_factory.assert_called_once_with(extension_name="admin-utility", polarion_connection=mock_connection)
         mock_wait.assert_called_once_with(mock_admin_api)
         mock_issue_token.assert_called_once_with(mock_admin_api)
+
+
+GENERATED_VALUE: str = "generated-initial-value"
+
+
+class TestTestContainersHelperReadInitialPassword(unittest.TestCase):
+    """Test TestContainersHelper.read_initial_password method."""
+
+    def test_reads_the_generated_value_of_polarion_2612(self) -> None:
+        """An image of Polarion 2612 keeps the generated initial password of the admin in its Secrets Manager."""
+        container = Mock()
+        container.exec.return_value = (0, f"{GENERATED_VALUE}\n".encode())
+
+        self.assertEqual(GENERATED_VALUE, TestContainersHelper.read_initial_password(container))
+        container.exec.assert_called_once_with(["sh", "-c", "/opt/polarion/polarion/secrets-cli/secrets-cli.sh get --key polarion.admin.user.password.key 2>/dev/null"])
+
+    def test_falls_back_to_the_initial_login_without_a_value(self) -> None:
+        """An empty answer leaves the default."""
+        container = Mock()
+        container.exec.return_value = (0, b"")
+
+        self.assertEqual(INITIAL_LOGIN, TestContainersHelper.read_initial_password(container))
+
+    def test_falls_back_to_the_initial_login_without_the_secrets_manager(self) -> None:
+        """An image of Polarion 2606 has no Secrets Manager CLI: the admin still logs in with the initial login."""
+        container = Mock()
+        container.exec.return_value = (127, b"")
+
+        self.assertEqual(INITIAL_LOGIN, TestContainersHelper.read_initial_password(container))
+
+    def test_falls_back_to_the_initial_login_when_docker_fails(self) -> None:
+        """An error of the Docker API leaves the default."""
+        container = Mock()
+        container.exec.side_effect = docker.errors.APIError("exec failed")
+
+        self.assertEqual(INITIAL_LOGIN, TestContainersHelper.read_initial_password(container))
+
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.issue_security_token")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.wait_for_start_and_activate")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.ExtensionApiFactory.get_extension_api_by_name")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.PolarionRestApiConnection")
+    def test_setup_logs_in_with_the_given_value(self, mock_connection_class: Mock, mock_factory: Mock, mock_wait: Mock, mock_issue_token: Mock) -> None:
+        """setup_polarion_container logs in as the admin with the initial password it is given."""
+        mock_issue_token.return_value = "token"
+
+        TestContainersHelper.setup_polarion_container("http://localhost:8080", GENERATED_VALUE)
+
+        mock_connection_class.assert_called_once_with(url="http://localhost:8080", username="admin", password=GENERATED_VALUE)
 
 
 class TestTestContainersHelperWaitForStartAndActivate(unittest.TestCase):
