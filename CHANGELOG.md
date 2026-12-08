@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.1](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v6.0.0...v6.0.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* log the UI tests in to the started container ([#194](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/194)) ([2dfa345](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/2dfa345c6049aae1643597171f698645c7bf391d)), closes [#193](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/193)
+
 ## [6.0.0](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v5.2.3...v6.0.0) (2026-12-08)
 
 
