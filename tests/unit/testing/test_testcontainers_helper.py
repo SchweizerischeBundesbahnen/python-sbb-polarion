@@ -33,6 +33,11 @@ if TYPE_CHECKING:
     from unittest.mock import _patch
 
 
+# The initial value the Secrets Manager of a started container holds, and one given from outside the run
+GENERATED_VALUE: str = "generated-initial-value"
+OUTSIDE_VALUE: str = "given-from-outside"
+
+
 class TestExceptionClasses(unittest.TestCase):
     """Test custom exception classes."""
 
@@ -633,6 +638,56 @@ class TestTestContainersHelperCreateTestContainerIfRequired(unittest.TestCase):
 
         # Assert
         mock_create_polarion.assert_called_once_with("pdf-exporter", params, None, None)
+
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.create_polarion_container")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.get_parameters")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.get_script_arguments")
+    @patch.dict("os.environ", {"APP_USERNAME": "someone", "APP_PASSWORD": OUTSIDE_VALUE}, clear=True)
+    def test_create_test_container_gives_the_ui_login_of_the_started_container(self, mock_get_args: Mock, mock_get_params: Mock, mock_create_polarion: Mock) -> None:
+        """The UI tests log in to the started container with its admin, whatever credentials were given from outside."""
+        mock_get_args.return_value = Mock()
+        mock_get_params.return_value = PolarionContainerParameters(
+            polarion_image_name="polarion:2612-0",
+            weasyprint_service_image_name="",
+            extension_version="1.0.0",
+            additional_bundles=None,
+            admin_utility_version="2.0.0",
+            test_data_version="3.1.1",
+        )
+        helper: TestContainersHelper = TestContainersHelper()
+
+        def create_polarion_container(*_: object) -> tuple[str, str]:
+            helper.initial_password = GENERATED_VALUE
+            return "http://localhost:8080", "test-token"
+
+        mock_create_polarion.side_effect = create_polarion_container
+
+        helper.create_test_container_if_required("pdf-exporter")
+
+        self.assertEqual("admin", os.environ.get("APP_USERNAME"))
+        self.assertEqual(GENERATED_VALUE, os.environ.get("APP_PASSWORD"))
+
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.create_polarion_container")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.get_parameters")
+    @patch("python_sbb_polarion.testing.testcontainers_helper.get_script_arguments")
+    @patch.dict("os.environ", {"APP_USERNAME": "someone", "APP_PASSWORD": OUTSIDE_VALUE}, clear=True)
+    def test_create_test_container_keeps_the_ui_login_without_a_read_password(self, mock_get_args: Mock, mock_get_params: Mock, mock_create_polarion: Mock) -> None:
+        """Without a password read from the container, the credentials given from outside stay."""
+        mock_get_args.return_value = Mock()
+        mock_get_params.return_value = PolarionContainerParameters(
+            polarion_image_name="polarion:2612-0",
+            weasyprint_service_image_name="",
+            extension_version="1.0.0",
+            additional_bundles=None,
+            admin_utility_version="2.0.0",
+            test_data_version="3.1.1",
+        )
+        mock_create_polarion.return_value = ("http://localhost:8080", "test-token")
+
+        TestContainersHelper().create_test_container_if_required("pdf-exporter")
+
+        self.assertEqual("someone", os.environ.get("APP_USERNAME"))
+        self.assertEqual(OUTSIDE_VALUE, os.environ.get("APP_PASSWORD"))
 
     @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.get_parameters")
     @patch("python_sbb_polarion.testing.testcontainers_helper.get_script_arguments")
@@ -1304,6 +1359,7 @@ class TestTestContainersHelperCreatePolarionContainer(unittest.TestCase):
         mock_container.start.assert_called_once()
         self.mock_read_initial_password.assert_called_once_with(mock_container)
         mock_setup.assert_called_once_with("http://localhost:8080", GENERATED_VALUE)
+        self.assertEqual(GENERATED_VALUE, helper.initial_password)
         self.assertEqual(helper.polarion_container, mock_container)
 
     @patch("python_sbb_polarion.testing.testcontainers_helper.TestContainersHelper.join_network")
@@ -1581,9 +1637,6 @@ class TestTestContainersHelperSetupPolarionContainer(unittest.TestCase):
         mock_factory.assert_called_once_with(extension_name="admin-utility", polarion_connection=mock_connection)
         mock_wait.assert_called_once_with(mock_admin_api)
         mock_issue_token.assert_called_once_with(mock_admin_api)
-
-
-GENERATED_VALUE: str = "generated-initial-value"
 
 
 class TestTestContainersHelperReadInitialPassword(unittest.TestCase):

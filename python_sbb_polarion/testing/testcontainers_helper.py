@@ -71,6 +71,8 @@ class TestContainersHelper:
     """Helper for managing Polarion test containers"""
 
     polarion_container: DockerContainer | None = None
+    # The initial password of the admin of the started Polarion container, which only the harness knows
+    initial_password: str | None = None
     weasyprint_service_container: DockerContainer | None = None
     bulk_processing_service_container: DockerContainer | None = None
     network: Network | None = None
@@ -133,6 +135,17 @@ class TestContainersHelper:
             app_url, app_token = self.create_polarion_container(extension_name, parameters, weasyprint_service_endpoint, bulk_processing_service_endpoint)
             os.environ["APP_URL"] = app_url
             os.environ["APP_TOKEN"] = app_token
+            self.export_ui_login()
+
+    def export_ui_login(self) -> None:
+        """Hand the login of the admin of the started container to the browser of the UI tests.
+
+        The admin has the initial password the harness read from the container, which no credentials given from
+        outside can know, so they are replaced. Without a read password nothing changes.
+        """
+        if self.initial_password:
+            os.environ["APP_USERNAME"] = INITIAL_LOGIN
+            os.environ["APP_PASSWORD"] = self.initial_password
 
     @staticmethod
     def get_parameters(args: argparse.Namespace) -> PolarionContainerParameters:
@@ -413,7 +426,8 @@ class TestContainersHelper:
             time.sleep(10)
 
             # Setup container: activate license and create token
-            token: str = self.setup_polarion_container(base_url, self.read_initial_password(container))
+            self.initial_password = self.read_initial_password(container)
+            token: str = self.setup_polarion_container(base_url, self.initial_password)
         except Exception as ex:
             self.tear_down()
             raise ContainerSetupError("Cannot setup Polarion container: " + str(ex)) from ex
