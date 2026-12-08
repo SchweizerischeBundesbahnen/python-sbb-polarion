@@ -50,8 +50,8 @@ SECRETS_MANAGER_ADMIN_ENTRY = "polarion.admin.user.password.key"
 # The exit code of the read when the image has no Secrets Manager CLI, the only case which falls back to INITIAL_LOGIN
 SECRETS_CLI_ABSENT_EXIT_CODE = 127
 # Polarion can be reading the Secrets Manager itself while it starts, so a failed read is tried again
-SECRETS_READ_ATTEMPTS = 5
-SECRETS_READ_INTERVAL_SEC = 3
+ADMIN_LOOKUP_ATTEMPTS = 5
+ADMIN_LOOKUP_INTERVAL_SEC = 3
 POLARION_EXTENSIONS_PATH = "/opt/polarion/polarion/extensions/"
 DEFAULT_ADMIN_UTILITY_VERSION = "5.0.3"
 DEFAULT_TEST_DATA_VERSION = "5.1.0"
@@ -628,7 +628,7 @@ class TestContainersHelper:
             f"[ -x {SECRETS_CLI_PATH} ] || exit {SECRETS_CLI_ABSENT_EXIT_CODE}; {SECRETS_CLI_PATH} get --key {SECRETS_MANAGER_ADMIN_ENTRY} 2>/dev/null",
         ]
         exit_code: int | None = None
-        for attempt in range(1, SECRETS_READ_ATTEMPTS + 1):
+        for attempt in range(1, ADMIN_LOOKUP_ATTEMPTS + 1):
             output: bytes | Iterator[bytes]
             exit_code, output = container.exec(command)
             if exit_code == SECRETS_CLI_ABSENT_EXIT_CODE:
@@ -640,10 +640,10 @@ class TestContainersHelper:
                     logger.info("Using the secret of the admin from the Secrets Manager of the container as the initial password")
                     return lines[-1].strip()
             # Nothing of the answer is logged: it comes from the same call as the secret
-            logger.info("Reading the Secrets Manager of the container failed (attempt %d of %d)", attempt, SECRETS_READ_ATTEMPTS)
-            if attempt < SECRETS_READ_ATTEMPTS:
-                time.sleep(SECRETS_READ_INTERVAL_SEC)
-        raise PolarionStartupError(f"Cannot read the secret of the admin from the Secrets Manager of the container after {SECRETS_READ_ATTEMPTS} attempts, last exit code: {exit_code}")
+            logger.info("Reading the Secrets Manager of the container failed (attempt %d of %d)", attempt, ADMIN_LOOKUP_ATTEMPTS)
+            if attempt < ADMIN_LOOKUP_ATTEMPTS:
+                time.sleep(ADMIN_LOOKUP_INTERVAL_SEC)
+        raise PolarionStartupError(f"Cannot read the secret of the admin from the Secrets Manager of the container after {ADMIN_LOOKUP_ATTEMPTS} attempts, last exit code: {exit_code}")
 
     @staticmethod
     def setup_polarion_container(base_url: str, initial_password: str = INITIAL_LOGIN) -> str:
