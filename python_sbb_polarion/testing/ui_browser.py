@@ -26,6 +26,11 @@ SERVER_PORT: int = 3000
 SERVER_START_TIMEOUT_SECONDS: int = 120
 # The default /dev/shm of 64 MB can crash Chromium on tall pages.
 SERVER_SHM_SIZE: str = "1g"
+# Chromium 160 hints text with colored (LCD) smoothing differently than 159, so each such screenshot changed. Text smoothed in gray
+# looks the same in both, and the flag does not change its width.
+BROWSER_ARGS: list[str] = ["--disable-lcd-text"]
+# The server in the container launches the browser, so it gets the launch options in this header. It ignores the arguments without --unsafe.
+LAUNCH_OPTIONS_HEADER: str = "x-playwright-launch-options"
 USERNAME_FIELD: str = "#j_username"
 PASSWORD_FIELD: str = "input[name=j_password]"  # noqa: S105 - a CSS selector of the login form, not a password
 LOGGED_IN_URL: re.Pattern[str] = re.compile(r"/polarion/#/")
@@ -75,7 +80,8 @@ class PolarionUiBrowser:
     """Headless Chromium logged in to Polarion through its login form, as a user does.
 
     The browser runs in the Playwright Linux image of the driver bundled with the installed Playwright. Fonts render differently
-    on each OS, so this keeps screenshots comparable between developer machines and CI.
+    on each OS, so this keeps screenshots comparable between developer machines and CI. Text is smoothed in gray, not in color,
+    because the colored smoothing changes between Chromium versions.
 
     ``close`` does not log out: Polarion's logout ends every session of the user, also those of parallel runs.
     The session holds a license until it is idle for the Tomcat session timeout, 30 minutes by default.
@@ -111,7 +117,7 @@ class PolarionUiBrowser:
             DockerContainer(image=f"mcr.microsoft.com/playwright:v{image_version}-noble")
             .with_exposed_ports(SERVER_PORT)
             .with_kwargs(shm_size=SERVER_SHM_SIZE)
-            .with_command(f"npx -y playwright@{playwright_version} run-server --port {SERVER_PORT} --host 0.0.0.0 --path {server_path}")
+            .with_command(f"npx -y playwright@{playwright_version} run-server --port {SERVER_PORT} --host 0.0.0.0 --path {server_path} --unsafe")
         )
         self.__server.start()
         wait_for_logs(self.__server, "Listening on", timeout=SERVER_START_TIMEOUT_SECONDS)
@@ -121,6 +127,7 @@ class PolarionUiBrowser:
             f"ws://{self.__server.get_container_host_ip()}:{self.__server.get_exposed_port(SERVER_PORT)}{server_path}",
             # The browser reaches Polarion through this process, so localhost and VPN hosts work unchanged.
             expose_network="*",
+            headers={LAUNCH_OPTIONS_HEADER: json.dumps({"args": BROWSER_ARGS})},
         )
         self.__context = self.__browser.new_context(viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT})
         self.__log_in()
