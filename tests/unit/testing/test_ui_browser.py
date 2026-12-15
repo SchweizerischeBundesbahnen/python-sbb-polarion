@@ -58,8 +58,12 @@ class TestStartAndClose(unittest.TestCase):
         browser.start()
 
         self.docker_container.assert_called_once_with(image="mcr.microsoft.com/playwright:v1.64.1-noble")
-        self.container.with_command.assert_called_once_with("npx -y playwright@1.64.1 run-server --port 3000 --host 0.0.0.0 --path /random-token")
-        self.playwright.chromium.connect.assert_called_once_with("ws://localhost:49153/random-token", expose_network="*")
+        self.container.with_command.assert_called_once_with("npx -y playwright@1.64.1 run-server --port 3000 --host 0.0.0.0 --path /random-token --unsafe")
+        self.playwright.chromium.connect.assert_called_once_with(
+            "ws://localhost:49153/random-token",
+            expose_network="*",
+            headers={"x-playwright-launch-options": '{"args": ["--disable-lcd-text"]}'},
+        )
         self.browser.new_context.assert_called_once_with(viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT})
         self.page.goto.assert_called_once_with("http://localhost/polarion/")
         self.page.fill.assert_has_calls([call(USERNAME_FIELD, "user"), call(PASSWORD_FIELD, "secret")])
@@ -73,7 +77,7 @@ class TestStartAndClose(unittest.TestCase):
         browser.start()
 
         self.docker_container.assert_called_once_with(image="mcr.microsoft.com/playwright:v1.65.0-noble")
-        self.container.with_command.assert_called_once_with("npx -y playwright@1.65.0-beta.2 run-server --port 3000 --host 0.0.0.0 --path /random-token")
+        self.container.with_command.assert_called_once_with("npx -y playwright@1.65.0-beta.2 run-server --port 3000 --host 0.0.0.0 --path /random-token --unsafe")
 
     def test_rejected_login_raises(self) -> None:
         """Test that a login page which does not go away is reported."""

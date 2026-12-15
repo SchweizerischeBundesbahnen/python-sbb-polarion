@@ -23,7 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ui = [
-    "playwright>=1.55",
+    "playwright>=1.60",
     "opencv-python-headless>=5.0",
 ]
 
@@ -48,7 +48,7 @@ dev = [
     "types-docker>=7.1.0.20241231",
     "python-dotenv>=1.1.1",
     # The ui extra, so type checks and unit tests cover the UI test helpers
-    "playwright>=1.55",
+    "playwright>=1.60",
     "opencv-python-headless>=5.0",
 ]
 test = [
