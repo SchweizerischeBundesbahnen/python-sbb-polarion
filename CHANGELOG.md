@@ -1,5 +1,23 @@
 # Changelog
 
+## [6.0.2](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v6.0.1...v6.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency ruff to v0.17.7 ([008895f](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/008895f2a740cca5731cd239f4eefd6b17150f39))
+* **deps:** update dependency tox to v4.67.21 ([f51e055](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/f51e055d2e25987ff0eac6acad1fd73e839c238b))
+* **deps:** update dependency tox to v4.68.0 ([5a2efd4](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/5a2efd449f0da418b653f1127653115c64224f3c))
+* **deps:** update dependency tox to v4.68.3 ([c5ac1e6](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/c5ac1e69f1ef9f7a5e08d34a91e13885d7fc138b))
+* **deps:** update dependency tox-uv to v1.37.11 ([9ebfd37](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/9ebfd3724bbb3a209c885007d0de546d65eca4a0))
+* **deps:** update dependency tox-uv to v1.37.12 ([caffa85](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/caffa8514e87599ca86cb2a266a72a03becc7758))
+* **deps:** update dependency tox-uv to v1.38.0 ([2ba8be4](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/2ba8be414a281e342d781af4b00bfca072b7c004))
+* **deps:** update dependency tox-uv to v1.38.1 ([be898a9](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/be898a9dae587e147e918f49186ab424c7b0bbfc))
+* **deps:** update dependency ty to v1.2.0 ([70f210b](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/70f210b0253b68fe7f489df726cc83049b9a4c62))
+* **deps:** update dependency ty to v1.3.0 ([2ef5a0b](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/2ef5a0b2bd2a5396e7f5e95d1227a5ddfcc6784f))
+* **deps:** update dependency ty to v1.4.0 ([f377f22](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/f377f22b030cb9992b5da71b1555b81da2d76f1b))
+* disable LCD text smoothing in the browser of the UI tests ([#200](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/200)) ([6df6c30](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/6df6c307191385c02eb58aa15f6c1f1cf360fbd2)), closes [#199](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/199)
+
 ## [6.0.1](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v6.0.0...v6.0.1) (2026-12-08)
 
 
