@@ -10,10 +10,14 @@ tests/
 ├── unit/                              # Unit tests
 │   └── extensions/
 │       └── test_*.py                  # Individual extension tests
+├── container/                          # Opt-in tests of the UI browser container
+│   └── test_ui_browser_fonts.py       # Fonts and screenshot scale, needs Docker
 └── verification/                       # API verification tests
     ├── test_github.py                 # GitHub-based OpenAPI verification
     └── test_polarion_live.py          # Live Polarion API verification
 ```
+
+The container tests start the Playwright container of `PolarionUiBrowser` and render a static page, without Polarion. They check that the families Polarion asks for render in Selawik and that screenshots have twice the CSS pixels. Run them with `uv run tox -e container` after a change to the fonts, the fontconfig rule or the browser setup.
 
 ---
 
