@@ -2,15 +2,27 @@
 
 from __future__ import annotations
 
+import io
 import re
+import tarfile
 import unittest
 from pathlib import Path
+from typing import IO
 from unittest.mock import MagicMock, call, patch
 
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from python_sbb_polarion.testing.ui_browser import MISSING_HEIGHT_SCRIPT, PASSWORD_FIELD, USERNAME_FIELD, VIEWPORT_HEIGHT, VIEWPORT_WIDTH, PolarionUiBrowser, _playwright_driver_version
+from python_sbb_polarion.testing.ui_browser import (
+    MISSING_HEIGHT_SCRIPT,
+    PASSWORD_FIELD,
+    USERNAME_FIELD,
+    VIEWPORT_HEIGHT,
+    VIEWPORT_WIDTH,
+    PolarionUiBrowser,
+    _fonts_archive,
+    _playwright_driver_version,
+)
 
 
 MODULE: str = "python_sbb_polarion.testing.ui_browser"
@@ -26,12 +38,41 @@ class TestPlaywrightDriverVersion(unittest.TestCase):
         self.assertRegex(driver_version, re.compile(r"^\d+\.\d+\.\d+$"))
 
 
+class TestFontsArchive(unittest.TestCase):
+    """Test the archive of the fonts for the browser container."""
+
+    def test_holds_the_fonts_the_license_and_the_rule(self) -> None:
+        """Test that the archive puts the fonts and their license in one folder and the rule where fontconfig reads it."""
+        with tarfile.open(fileobj=io.BytesIO(_fonts_archive())) as archive:
+            names: list[str] = archive.getnames()
+            rule_file: IO[bytes] | None = archive.extractfile("etc/fonts/conf.d/99-polarion-fonts.conf")
+            assert rule_file is not None
+            rule: bytes = rule_file.read()
+
+        self.assertEqual(
+            [
+                "usr/share/fonts/truetype/polarion",
+                "etc/fonts/conf.d/99-polarion-fonts.conf",
+                "usr/share/fonts/truetype/polarion/LICENSE.txt",
+                "usr/share/fonts/truetype/polarion/selawk.ttf",
+                "usr/share/fonts/truetype/polarion/selawkb.ttf",
+                "usr/share/fonts/truetype/polarion/selawkl.ttf",
+                "usr/share/fonts/truetype/polarion/selawksb.ttf",
+                "usr/share/fonts/truetype/polarion/selawksl.ttf",
+            ],
+            names,
+        )
+        self.assertIn(b"<string>Segoe UI</string>", rule)
+
+
 def _fluent_container() -> MagicMock:
     container: MagicMock = MagicMock()
     for method in ("with_exposed_ports", "with_kwargs", "with_command"):
         getattr(container, method).return_value = container
     container.get_container_host_ip.return_value = "localhost"
     container.get_exposed_port.return_value = 49153
+    container.get_wrapped_container.return_value.put_archive.return_value = True
+    container.exec.return_value.exit_code = 0
     return container
 
 
@@ -64,7 +105,7 @@ class TestStartAndClose(unittest.TestCase):
             expose_network="*",
             headers={"x-playwright-launch-options": '{"args": ["--disable-lcd-text"]}'},
         )
-        self.browser.new_context.assert_called_once_with(viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT})
+        self.browser.new_context.assert_called_once_with(viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT}, device_scale_factor=2)
         self.page.goto.assert_called_once_with("http://localhost/polarion/")
         self.page.fill.assert_has_calls([call(USERNAME_FIELD, "user"), call(PASSWORD_FIELD, "secret")])
         self.page.close.assert_called_once_with()
@@ -78,6 +119,39 @@ class TestStartAndClose(unittest.TestCase):
 
         self.docker_container.assert_called_once_with(image="mcr.microsoft.com/playwright:v1.65.0-noble")
         self.container.with_command.assert_called_once_with("npx -y playwright@1.65.0-beta.2 run-server --port 3000 --host 0.0.0.0 --path /random-token --unsafe")
+
+    def test_start_installs_the_fonts_before_the_browser_starts(self) -> None:
+        """Test that the fonts are in the container and in the fontconfig cache before the client connects."""
+        order: MagicMock = MagicMock()
+        order.attach_mock(self.container.get_wrapped_container.return_value.put_archive, "put_archive")
+        order.attach_mock(self.container.exec, "exec")
+        order.attach_mock(self.playwright.chromium.connect, "connect")
+        browser: PolarionUiBrowser = PolarionUiBrowser("http://localhost", "user", "secret")
+
+        browser.start()
+
+        self.assertEqual(["put_archive", "exec", "connect"], [name for name, _, _ in order.mock_calls][:3])
+        self.container.get_wrapped_container.return_value.put_archive.assert_called_once_with("/", _fonts_archive())
+        self.container.exec.assert_called_once_with(["fc-cache", "--force"])
+
+    def test_fonts_which_cannot_be_copied_stop_the_start(self) -> None:
+        """Test that a refused copy raises instead of taking screenshots with other fonts."""
+        self.container.get_wrapped_container.return_value.put_archive.return_value = False
+        browser: PolarionUiBrowser = PolarionUiBrowser("http://localhost", "user", "secret")
+
+        with self.assertRaisesRegex(RuntimeError, "Could not copy the fonts"):
+            browser.start()
+        self.playwright.chromium.connect.assert_not_called()
+
+    def test_failed_font_cache_stops_the_start(self) -> None:
+        """Test that a failed fc-cache raises with its output."""
+        self.container.exec.return_value.exit_code = 1
+        self.container.exec.return_value.output = b"no fonts"
+        browser: PolarionUiBrowser = PolarionUiBrowser("http://localhost", "user", "secret")
+
+        with self.assertRaisesRegex(RuntimeError, "fc-cache failed in the browser container: no fonts"):
+            browser.start()
+        self.playwright.chromium.connect.assert_not_called()
 
     def test_rejected_login_raises(self) -> None:
         """Test that a login page which does not go away is reported."""
