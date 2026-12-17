@@ -1,6 +1,6 @@
 """Container test of PolarionUiBrowser: the fonts Chromium uses and the screenshot scale. Needs Docker, but no Polarion.
 
-Opt-in: run ``uv run tox -e container``, which sets ``PSP_CONTAINER_TESTS=1``.
+Run with ``uv run tox -e container``, which sets ``PSP_CONTAINER_TESTS=1``. CI runs it in the ``container-tests`` job.
 """
 
 from __future__ import annotations
