@@ -447,7 +447,7 @@ def validate_implementation_http_method(method_func: Any, annotated_method: str)
     """
     try:
         source: str = inspect.getsource(method_func)
-    except (OSError, TypeError):
+    except OSError, TypeError:
         # Cannot get source code (e.g., built-in, C extension)
         return None
 

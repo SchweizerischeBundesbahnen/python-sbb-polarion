@@ -34,7 +34,7 @@ class LinterConfig:
         try:
             with pyproject_path.open("rb") as f:
                 data: dict[str, object] = tomllib.load(f)
-        except (OSError, tomllib.TOMLDecodeError):
+        except OSError, tomllib.TOMLDecodeError:
             return cls()
 
         return cls._parse_config(data)

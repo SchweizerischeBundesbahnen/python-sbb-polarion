@@ -1,10 +1,14 @@
 """Generic Polarion Extension API"""
 
-from requests import Response
+from typing import TYPE_CHECKING
 
 from python_sbb_polarion.core.annotations import restapi_endpoint
 from python_sbb_polarion.types import Header, JsonDict, MediaType
 from python_sbb_polarion.util.http import HttpConnection
+
+
+if TYPE_CHECKING:
+    from requests import Response
 
 
 class PolarionRestApiConnection(HttpConnection):

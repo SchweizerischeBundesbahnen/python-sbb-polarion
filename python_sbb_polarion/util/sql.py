@@ -1,12 +1,14 @@
 """Common implementation for SQL DB connections."""
 
 import logging
-from typing import Any, TypedDict, Unpack
+from typing import TYPE_CHECKING, Any, TypedDict, Unpack
 
 import psycopg2
 import psycopg2.extensions
 
-from python_sbb_polarion.types import JsonValue
+
+if TYPE_CHECKING:
+    from python_sbb_polarion.types import JsonValue
 
 
 logger = logging.getLogger(__name__)

@@ -7,7 +7,7 @@ authors = [
 ]
 license = "Apache-2.0"
 readme = "README.md"
-requires-python = ">=3.13,<3.16"
+requires-python = ">=3.15,<3.16"
 dependencies = [
     "ldap3>=2.9",
     "psycopg2-binary>=2.9",
@@ -75,7 +75,7 @@ packages = ["python_sbb_polarion"]
 [tool.ruff]
 line-length = 240  # Match existing codebase standard (pylint)
 indent-width = 4
-target-version = "py313"  # Minimum supported Python version
+target-version = "py315"  # Minimum supported Python version
 exclude = [
     ".venv",
     ".tox",

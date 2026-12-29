@@ -48,7 +48,7 @@ class SshConnection:
             # paramiko.agent.AgentRequestHandler to it.
             if print_info:
                 logger.info("SSH connection established to %s:%d", host, port)
-        except (paramiko.SSHException, paramiko.AuthenticationException):
+        except paramiko.SSHException, paramiko.AuthenticationException:
             logger.exception("SSH connection failed to %s:%d", host, port)
             raise
 
