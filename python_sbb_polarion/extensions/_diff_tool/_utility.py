@@ -153,6 +153,23 @@ class UtilityMixin(BaseMixin):
 
     @restapi_endpoint(
         method="GET",
+        path="/api/projects/{projectId}/document-fields",
+        path_params={
+            "projectId": "project_id",
+        },
+        required_params=["projectId"],
+    )
+    def get_all_document_fields(self, project_id: str) -> Response:
+        """Gets list of all custom fields configured for documents of all types in specified project
+
+        Returns:
+            Response: Response object from the API call
+        """
+        url: str = f"{self.rest_api_url}/projects/{project_id}/document-fields"
+        return self.polarion_connection.api_request_get(url)
+
+    @restapi_endpoint(
+        method="GET",
         path="/api/projects/{projectId}/workitem-fields",
         path_params={
             "projectId": "project_id",

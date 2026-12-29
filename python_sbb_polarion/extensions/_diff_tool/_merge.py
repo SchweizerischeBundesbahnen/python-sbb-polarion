@@ -64,6 +64,21 @@ class MergeMixin(BaseMixin):
 
     @restapi_endpoint(
         method="POST",
+        path="/api/merge/documents-layout",
+        body_param="data",
+        required_params=["__request_body__"],
+    )
+    def merge_documents_layout(self, data: JsonDict) -> Response:
+        """Merge work item layouts of documents
+
+        Returns:
+            Response: Response object from the API call
+        """
+        url: str = f"{self.rest_api_url}/merge/documents-layout"
+        return self.polarion_connection.api_request_post(url, data=data)
+
+    @restapi_endpoint(
+        method="POST",
         path="/api/merge/workitems",
         body_param="data",
         required_params=["__request_body__"],
