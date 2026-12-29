@@ -124,6 +124,21 @@ class DifferenceMixin(BaseMixin):
 
     @restapi_endpoint(
         method="POST",
+        path="/api/diff/documents-layout",
+        body_param="data",
+        required_params=["__request_body__"],
+    )
+    def diff_documents_layout(self, data: JsonDict) -> Response:
+        """Gets difference between work item layouts of two live documents
+
+        Returns:
+            Response: Response object from the API call
+        """
+        url: str = f"{self.rest_api_url}/diff/documents-layout"
+        return self.polarion_connection.api_request_post(url, data=data)
+
+    @restapi_endpoint(
+        method="POST",
         path="/api/diff/html",
         multipart_fields={
             "html1": "html1",

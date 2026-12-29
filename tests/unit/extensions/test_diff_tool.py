@@ -147,6 +147,20 @@ class TestPolarionDiffToolApi(unittest.TestCase):
         expected_url: str = f"{self.api.rest_api_url}/diff/documents-content"
         self.mock_connection.api_request_post.assert_called_once_with(expected_url, data=data)
 
+    def test_diff_documents_layout(self) -> None:
+        """Test diff documents layout."""
+        mock_response = Mock()
+        self.mock_connection.api_request_post.return_value = mock_response
+        data: JsonDict = {
+            "key": "value",
+        }
+
+        response: Response = self.api.diff_documents_layout(data)
+
+        self.assertEqual(response, mock_response)
+        expected_url: str = f"{self.api.rest_api_url}/diff/documents-layout"
+        self.mock_connection.api_request_post.assert_called_once_with(expected_url, data=data)
+
     def test_diff_html(self) -> None:
         """Test diff HTML strings."""
         mock_response = Mock()
@@ -229,6 +243,20 @@ class TestPolarionDiffToolApi(unittest.TestCase):
 
         self.assertEqual(response, mock_response)
         expected_url: str = f"{self.api.rest_api_url}/merge/documents-content"
+        self.mock_connection.api_request_post.assert_called_once_with(expected_url, data=data)
+
+    def test_merge_documents_layout(self) -> None:
+        """Test merge documents layout."""
+        mock_response = Mock()
+        self.mock_connection.api_request_post.return_value = mock_response
+        data: JsonDict = {
+            "key": "value",
+        }
+
+        response: Response = self.api.merge_documents_layout(data)
+
+        self.assertEqual(response, mock_response)
+        expected_url: str = f"{self.api.rest_api_url}/merge/documents-layout"
         self.mock_connection.api_request_post.assert_called_once_with(expected_url, data=data)
 
     def test_merge_detached_workitems(self) -> None:
@@ -412,6 +440,17 @@ class TestPolarionDiffToolApi(unittest.TestCase):
     # =========================================================================
     # Utility API - Work Item Fields and Statuses
     # =========================================================================
+
+    def test_get_all_document_fields(self) -> None:
+        """Test get all document fields."""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        response: Response = self.api.get_all_document_fields("PROJ")
+
+        self.assertEqual(response, mock_response)
+        expected_url: str = f"{self.api.rest_api_url}/projects/PROJ/document-fields"
+        self.mock_connection.api_request_get.assert_called_once_with(expected_url)
 
     def test_get_all_workitem_fields(self) -> None:
         """Test get all workitem fields."""
