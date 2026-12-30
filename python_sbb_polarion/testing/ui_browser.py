@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import secrets
+import tarfile
 import time
 from importlib.resources import files
 from typing import TYPE_CHECKING
@@ -20,6 +22,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from playwright.sync_api import Browser, BrowserContext, Frame, Locator, Page, Playwright
+    from testcontainers.core.container import BytesExecResult
 
 
 SERVER_PORT: int = 3000
@@ -31,6 +34,15 @@ SERVER_SHM_SIZE: str = "1g"
 BROWSER_ARGS: list[str] = ["--disable-lcd-text"]
 # The server in the container launches the browser, so it gets the launch options in this header. It ignores the arguments without --unsafe.
 LAUNCH_OPTIONS_HEADER: str = "x-playwright-launch-options"
+# The Playwright image has none of the fonts Polarion asks for. These files and the fontconfig rule go into the container.
+FONTS_PACKAGE: str = "python_sbb_polarion.testing"
+FONTS_FOLDER: str = "fonts"
+FONT_SUFFIXES: tuple[str, ...] = (".ttf", ".txt")
+FONTCONFIG_RULE: str = "99-polarion-fonts.conf"
+CONTAINER_FONTS_PATH: str = "usr/share/fonts/truetype/polarion"
+CONTAINER_FONTCONFIG_PATH: str = "etc/fonts/conf.d"
+# Twice the CSS pixels in each direction, so small text stays readable in the screenshots and in their difference images.
+DEVICE_SCALE_FACTOR: int = 2
 USERNAME_FIELD: str = "#j_username"
 PASSWORD_FIELD: str = "input[name=j_password]"  # noqa: S105 - a CSS selector of the login form, not a password
 LOGGED_IN_URL: re.Pattern[str] = re.compile(r"/polarion/#/")
@@ -76,12 +88,44 @@ def _playwright_driver_version() -> str:
     return driver_version
 
 
+def _fonts_archive() -> bytes:
+    """Pack the fonts and the fontconfig rule with the paths they take in the container.
+
+    Returns:
+        bytes: Uncompressed tar archive, to extract at the container root
+    """
+    buffer: io.BytesIO = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as archive:
+        folder: tarfile.TarInfo = tarfile.TarInfo(CONTAINER_FONTS_PATH)
+        folder.type = tarfile.DIRTYPE
+        folder.mode = 0o755
+        archive.addfile(folder)
+        for resource in sorted(files(FONTS_PACKAGE).joinpath(FONTS_FOLDER).iterdir(), key=lambda item: item.name):
+            target: str
+            if resource.name == FONTCONFIG_RULE:
+                target = f"{CONTAINER_FONTCONFIG_PATH}/{resource.name}"
+            elif resource.name.endswith(FONT_SUFFIXES):
+                target = f"{CONTAINER_FONTS_PATH}/{resource.name}"
+            else:
+                continue
+            content: bytes = resource.read_bytes()
+            entry: tarfile.TarInfo = tarfile.TarInfo(target)
+            entry.size = len(content)
+            entry.mode = 0o644
+            archive.addfile(entry, io.BytesIO(content))
+    return buffer.getvalue()
+
+
 class PolarionUiBrowser:
     """Headless Chromium logged in to Polarion through its login form, as a user does.
 
     The browser runs in the Playwright Linux image of the driver bundled with the installed Playwright. Fonts render differently
     on each OS, so this keeps screenshots comparable between developer machines and CI. Text is smoothed in gray, not in color,
     because the colored smoothing changes between Chromium versions.
+
+    The image has none of the fonts Polarion asks for, so the browser gets Selawik, the open replacement of Segoe UI, also under
+    the names Segoe UI, Tahoma and Verdana. Screenshots are taken at twice the CSS pixels; positions read through Playwright stay
+    in CSS pixels.
 
     ``close`` does not log out: Polarion's logout ends every session of the user, also those of parallel runs.
     The session holds a license until it is idle for the Tomcat session timeout, 30 minutes by default.
@@ -105,7 +149,7 @@ class PolarionUiBrowser:
         """Start the browser and log in.
 
         Raises:
-            RuntimeError: If Polarion does not accept the login
+            RuntimeError: If the fonts cannot be installed, or Polarion does not accept the login
         """
 
         # Build the image tag from the version without its prerelease suffix. Keep the exact driver version for npx, because it must match the client protocol
@@ -121,6 +165,8 @@ class PolarionUiBrowser:
         )
         self.__server.start()
         wait_for_logs(self.__server, "Listening on", timeout=SERVER_START_TIMEOUT_SECONDS)
+        # The server launches the browser only when a client connects, so the fonts are in place before it starts.
+        self.__install_fonts(self.__server)
 
         self.__playwright = sync_playwright().start()
         self.__browser = self.__playwright.chromium.connect(
@@ -129,8 +175,17 @@ class PolarionUiBrowser:
             expose_network="*",
             headers={LAUNCH_OPTIONS_HEADER: json.dumps({"args": BROWSER_ARGS})},
         )
-        self.__context = self.__browser.new_context(viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT})
+        self.__context = self.__browser.new_context(viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT}, device_scale_factor=DEVICE_SCALE_FACTOR)
         self.__log_in()
+
+    @staticmethod
+    def __install_fonts(server: DockerContainer) -> None:
+        # Copied, not mounted, so this works also with a Docker host on another machine.
+        if not server.get_wrapped_container().put_archive("/", _fonts_archive()):
+            raise RuntimeError("Could not copy the fonts into the browser container")
+        result: BytesExecResult = server.exec(["fc-cache", "--force"])
+        if result.exit_code != 0:
+            raise RuntimeError(f"fc-cache failed in the browser container: {result.output.decode(errors='replace')}")
 
     def __log_in(self) -> None:
         if self.__context is None:

@@ -49,6 +49,28 @@ jobs:
         with:
           args: |
             -Dsonar.branch.name=${{ github.ref_name }}
+  container-tests:
+    # The UI browser in its real Playwright container, without Polarion: fonts and screenshot scale.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 📄 Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - name: Set up Python from .tool-versions
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .tool-versions
+      - name: 🧱 Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: true
+      - name: 🧱 Install dependencies
+        run: uv sync --all-groups --frozen
+      - name: 🧪 Run container tests
+        run: uv run tox -e container
   release-please:
     if: github.event_name != 'pull_request' && github.ref_name == 'main'
     uses: SchweizerischeBundesbahnen/github-workflows-polarion/.github/workflows/reusable-release-please.yml@main
@@ -58,7 +80,7 @@ jobs:
     with:
       release-type: python
   build-and-publish:
-    needs: [verify-with-tox, release-please]
+    needs: [verify-with-tox, container-tests, release-please]
     runs-on: ubuntu-latest
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
     permissions:
