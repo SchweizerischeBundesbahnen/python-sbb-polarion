@@ -74,7 +74,7 @@ def _get_github_token() -> str | None:
         result: subprocess.CompletedProcess[str] = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=5, check=False)
         if result.returncode == 0 and result.stdout.strip():
             return result.stdout.strip()
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+    except FileNotFoundError, subprocess.TimeoutExpired:
         pass
 
     return None

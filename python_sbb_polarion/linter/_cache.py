@@ -31,7 +31,7 @@ class LinterCache:
             try:
                 with self.cache_file.open("r", encoding="utf-8") as f:
                     self._cache = json.load(f)
-            except (OSError, json.JSONDecodeError):
+            except OSError, json.JSONDecodeError:
                 self._cache = {}
 
     def save(self) -> None:

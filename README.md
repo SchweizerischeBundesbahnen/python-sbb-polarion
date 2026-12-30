@@ -129,7 +129,7 @@ tests/
 
 ```bash
 # Run tests
-uv run tox                    # Run all tests and checks (ruff, ty, py313, py314, py315)
+uv run tox                    # Run all tests and checks (ruff, ty, py315)
 uv run tox -e py315           # Run unit tests only (Python 3.15)
 
 # Linting and formatting (using Ruff)
@@ -238,7 +238,7 @@ python -m python_sbb_polarion.polarion_project_manager upload_template --templat
 
 ## Requirements
 
-- Python >=3.13, <3.16
+- Python >=3.15, <3.16
 - uv package manager
 
 ## License

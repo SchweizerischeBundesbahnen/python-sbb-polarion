@@ -3,11 +3,14 @@
 import json
 import logging
 import pathlib
+from typing import TYPE_CHECKING
 
 import ldap3
 import ldap3.core.exceptions
 
-from python_sbb_polarion.types import JsonDict
+
+if TYPE_CHECKING:
+    from python_sbb_polarion.types import JsonDict
 
 
 logger = logging.getLogger(__name__)
@@ -49,7 +52,7 @@ class LdapConnection:
                 with pathlib.Path(USER_CACHE_FILE).open(encoding="utf-8") as f:
                     self.ldap_users = json.load(f)
                 logger.debug("Loaded %d users from cache", len(self.ldap_users))
-            except (OSError, json.JSONDecodeError):
+            except OSError, json.JSONDecodeError:
                 logger.exception("Failed to load user cache from %s", USER_CACHE_FILE)
                 self.ldap_users = {}
 
