@@ -290,3 +290,41 @@ class RepairMixin(BaseMixin):
         if entity_subtype:
             params["entitySubtype"] = entity_subtype
         return self.polarion_connection.api_request_get(url, params=params)
+
+    @restapi_endpoint(
+        method="GET",
+        path="/api/custom-field-duplicates",
+        query_params={
+            "projectId": "project_id",
+        },
+        required_params=["projectId"],
+        response_type="json",
+    )
+    def find_custom_field_duplicates(self, project_id: str) -> Response:
+        """Finds custom fields which one configuration file of the project declares more than once
+
+        Returns:
+            Response: Response object from the API call
+        """
+        params: dict[str, str] = {
+            "projectId": project_id,
+        }
+        url: str = f"{self.rest_api_url}/custom-field-duplicates"
+        return self.polarion_connection.api_request_get(url, params=params)
+
+    @restapi_endpoint(
+        method="POST",
+        path="/api/custom-field-duplicates/repair",
+        body_param="repair_params",
+        required_params=["__request_body__"],
+        response_type="json",
+        naming_ok=True,
+    )
+    def repair_custom_field_duplicates(self, repair_params: JsonDict) -> Response:
+        """Removes the subsequent declarations of custom fields declared more than once
+
+        Returns:
+            Response: Response object from the API call
+        """
+        url: str = f"{self.rest_api_url}/custom-field-duplicates/repair"
+        return self.polarion_connection.api_request_post(url, data=repair_params)
