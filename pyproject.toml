@@ -37,8 +37,8 @@ python-sbb-polarion-lint = "python_sbb_polarion.linter:main"
 [dependency-groups]
 dev = [
     "pre-commit==4.7.0",
-    "ruff==0.17.7",
-    "ty==1.4.0",
+    "ruff==0.17.8",
+    "ty==1.5.0",
     "types-requests>=2.32.4.20250913",
     "types-paramiko>=4.0.0.20250822",
     "types-psycopg2>=2.9.21.20251012",
@@ -52,8 +52,8 @@ dev = [
     "opencv-python-headless>=5.0",
 ]
 test = [
-    "tox==4.69.0",
-    "tox-uv==1.39.0",
+    "tox==4.71.1",
+    "tox-uv==1.40.1",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
 ]
