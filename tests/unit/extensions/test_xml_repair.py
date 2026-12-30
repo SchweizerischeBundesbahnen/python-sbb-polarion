@@ -279,6 +279,45 @@ class TestPolarionXmlRepairApi(unittest.TestCase):
             params=expected_params,
         )
 
+    def test_find_custom_field_duplicates(self) -> None:
+        """Test find custom fields declared more than once."""
+        mock_response = Mock()
+        self.mock_connection.api_request_get.return_value = mock_response
+
+        response: Response = self.api.find_custom_field_duplicates(project_id="project1")
+
+        self.assertEqual(response, mock_response)
+        expected_params: dict[str, str] = {
+            "projectId": "project1",
+        }
+        self.mock_connection.api_request_get.assert_called_once_with(
+            f"{self.api.rest_api_url}/custom-field-duplicates",
+            params=expected_params,
+        )
+
+    def test_repair_custom_field_duplicates(self) -> None:
+        """Test repair custom fields declared more than once."""
+        mock_response = Mock()
+        self.mock_connection.api_request_post.return_value = mock_response
+
+        repair_params: JsonDict = {
+            "projectId": "project1",
+            "duplicates": [
+                {
+                    "location": ".polarion/tracker/fields/requirement-custom-fields.xml",
+                    "fieldId": "severity",
+                    "removeDiffering": True,
+                },
+            ],
+        }
+        response: Response = self.api.repair_custom_field_duplicates(repair_params=repair_params)
+
+        self.assertEqual(response, mock_response)
+        self.mock_connection.api_request_post.assert_called_once_with(
+            f"{self.api.rest_api_url}/custom-field-duplicates/repair",
+            data=repair_params,
+        )
+
     def test_get_roles_without_scope(self) -> None:
         """Test get_roles from RolesMixin without scope."""
         mock_response = Mock()
