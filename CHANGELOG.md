@@ -1,5 +1,29 @@
 # Changelog
 
+## [7.0.0](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v6.0.2...v7.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* Python 3.13 and 3.14 are not supported anymore.
+
+### Features
+
+* add custom field duplicates to xml-repair ([#213](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/213)) ([5b7a3fc](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/5b7a3fcee7344489e6d15127028a52090dfd4914))
+* add layout and document field methods to diff-tool ([#212](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/212)) ([4dbdb84](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/4dbdb84355bb94840a9c5eadc42cdba95978648e))
+* require Python 3.15 ([#211](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/211)) ([96d4b95](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/96d4b959b0e8e9e55fcc10cbbf329203eab9e824))
+
+
+### Bug Fixes
+
+* **deps:** update dependency ruff to v0.17.8 ([#208](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/208)) ([7665da0](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/7665da022a16869ed07fbe6f2e65ec93dc588fc3))
+* **deps:** update dependency tox to v4.68.4 ([b4e42dc](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/b4e42dcba14089ced41548cb034486ca24b0e34b))
+* **deps:** update dependency tox to v4.69.0 ([47bb8c6](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/47bb8c6a8c222ec804bccc80c54abd356010916b))
+* **deps:** update dependency tox to v4.71.1 ([#204](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/204)) ([e573f62](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/e573f62f4218b18981b8ec426cd92b038457bf7a))
+* **deps:** update dependency tox-uv to v1.39.0 ([3487f4f](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/3487f4f0304010430749ade04745e47d0a47b107))
+* **deps:** update dependency tox-uv to v1.40.1 ([#205](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/205)) ([1605ca0](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/1605ca0f7d48349223a737eb5ef83649e3899f1c))
+* **deps:** update dependency ty to v1.5.0 ([#207](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/issues/207)) ([c3349b5](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/commit/c3349b52bb4a46a4cc63a48631e65f08392dd16c))
+
 ## [6.0.2](https://github.com/SchweizerischeBundesbahnen/python-sbb-polarion/compare/v6.0.1...v6.0.2) (2026-12-15)
 
 
